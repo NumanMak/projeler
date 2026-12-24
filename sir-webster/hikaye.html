@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hikayeler · Sir Webster</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+  /* ===== Sir Webster tasarım sistemi =====
+     taste skill "editorial-greeting" stili (seed 52631117) + impeccable craft floor.
+     Kurallar: gradient yok, dinlenen şeyde gölge yok, emoji yok, büyük harfli etiket yok.
+     Renk yalnızca veride (kelimenin durumu) ve tek birincil eylemde.
+     Yüzey rengi havuz karosundan alındı (#eef3f4); ana veri rengi Sir Webster'ın altın bandı. */
+  :root {
+    --ground: #ffffff;
+    --surface: #eef3f4;      /* havuz karosu: sayfadaki paneller */
+    --surface-2: #e3eaec;    /* bir ton koyusu: seçili ve basılı */
+    --raised: #ffffff;
+    --border: #dfe6e8;
+    --rule: #e9eef0;
+    --control: #c9d2d5;
+    --text: #1a2133;         /* lacivert mürekkep */
+    --muted: #59606b;
+    --faint: #6b7079;
+    --primary: #1a2133;      /* birincil düğme: koyu lacivert */
+    --accent: #a8770f;       /* Sir Webster'ın şapka bandı: ana veri rengi */
+    --accent-soft: #f4ead3;
+    --positive: #247b50;
+    --negative: #b42318;
+    --pill-positive-bg: #dcfae5; --pill-positive-ink: #04250e;
+    --pill-negative-bg: #fdecea; --pill-negative-ink: #7a1d14;
+    --pill-warning-bg: #fffbeb;  --pill-warning-ink: #92400e;
+    --pill-neutral-bg: #eef1f2;  --pill-neutral-ink: #3d434a;
+    --radius-card: 22px;
+    --radius-inner: 14px;
+    --radius-control: 999px;
+    --gap: 16px;
+    --pad: 20px;
+    --row-height: 63px;
+    --control-height: 40px;
+    --sidebar-width: 240px;
+    --font: "Instrument Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+    --fs-title: 24px;
+    --fs-greeting: 48px;
+    --fs-section: 16px;
+    --fs-kpi: 32px;
+    --fs-body: 15px;
+    --fs-small: 13px;
+    --ease: cubic-bezier(.2, .8, .2, 1);
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: var(--fs-body);
+    line-height: 1.5;
+  }
+  ::selection { background: var(--accent-soft); color: var(--text); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  a { color: inherit; text-underline-offset: 3px; }
+  button, input { font: inherit; color: inherit; }
+  .num { font-variant-numeric: tabular-nums; }
+  .gizli { display: none !important; }
+  .soluk { color: var(--muted); }
+
+  /* ----- Kabuk: yan menü + tuval ----- */
+  .uygulama { display: grid; grid-template-columns: var(--sidebar-width) 1fr; min-height: 100vh; }
+  .yan {
+    position: sticky; top: 0; height: 100vh;
+    display: flex; flex-direction: column;
+    padding: 24px 12px 16px;
+    border-right: 1px solid var(--rule);
+    background: var(--ground);
+  }
+  .marka {
+    display: flex; align-items: center; gap: 10px;
+    padding: 4px 10px 0; margin-bottom: 28px;
+    text-decoration: none; font-weight: 600; font-size: 16px;
+  }
+  .marka svg { width: 30px; height: 30px; flex-shrink: 0; }
+  .marka small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); line-height: 1.2; }
+  .nav-grup { font-size: 13px; color: var(--muted); padding: 0 12px; margin: 22px 0 6px; }
+  .nav-grup:first-of-type { margin-top: 0; }
+  .yan nav a {
+    display: flex; align-items: center; height: 34px;
+    padding: 0 12px; border-radius: 10px;
+    text-decoration: none; color: var(--muted); font-size: 14px;
+    transition: background .15s var(--ease), color .15s var(--ease);
+  }
+  .yan nav a:hover { background: var(--surface); color: var(--text); }
+  .yan nav a.aktif { background: var(--surface-2); color: var(--text); font-weight: 500; }
+  .kullanici-satir {
+    margin-top: auto; display: flex; align-items: center; gap: 10px;
+    padding: 12px; border-top: 1px solid var(--rule);
+  }
+  .kullanici-satir .ad { flex: 1; min-width: 0; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kullanici-satir a { font-size: 13px; color: var(--muted); }
+  .kullanici-satir a:hover { color: var(--text); }
+  .bas-harf {
+    width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--accent-soft); color: #5c410a; font-weight: 600; font-size: 13px;
+  }
+
+  .telefon-ust { display: none; }
+
+  .tuval { padding: 40px 48px 64px; min-width: 0; }
+  .sutun { max-width: 1100px; margin: 0 auto; }
+  .sutun.dar { max-width: 760px; }
+
+  /* Başlık satırı */
+  .baslik-satir { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+  .baslik-satir h1 { margin: 0; font-size: var(--fs-title); font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; }
+  .baslik-satir p { margin: 4px 0 0; color: var(--muted); }
+
+  /* ----- Panel ----- */
+  .panel {
+    background: var(--surface);
+    border-radius: var(--radius-card);
+    padding: var(--pad);
+  }
+  .panel + .panel { margin-top: var(--gap); }
+  .panel h2 { margin: 0 0 12px; font-size: var(--fs-section); font-weight: 600; }
+  .beyaz { background: var(--raised); border: 1px solid var(--border); border-radius: var(--radius-inner); }
+
+  /* ----- Düğmeler ----- */
+  .dugme {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    height: var(--control-height); padding: 0 20px;
+    border-radius: var(--radius-control); border: 1px solid transparent;
+    background: var(--primary); color: #fff;
+    font-weight: 500; font-size: 14px; text-decoration: none; cursor: pointer;
+    transition: transform .12s var(--ease), background .15s var(--ease);
+  }
+  .dugme:hover { background: #2b3550; }
+  .dugme:active { transform: scale(.97); }
+  .dugme:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+  .dugme.ikincil { background: var(--raised); color: var(--text); border-color: var(--control); }
+  .dugme.ikincil:hover { background: var(--surface); }
+  .dugme.metin { background: none; color: var(--text); border: none; padding: 0 8px; text-decoration: underline; }
+  .dugme-sira { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  /* Konu seçimi (segment) */
+  .segment { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--raised); border: 1px solid var(--border); border-radius: var(--radius-control); }
+  .segment label { cursor: pointer; }
+  .segment input { position: absolute; opacity: 0; pointer-events: none; }
+  .segment span { display: inline-block; padding: 7px 14px; border-radius: var(--radius-control); font-size: 14px; color: var(--muted); }
+  .segment label:hover span { color: var(--text); }
+  .segment input:checked + span { background: var(--primary); color: #fff; }
+  .segment input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  /* Hap (durum) */
+  .hap { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 500; white-space: nowrap; }
+  .hap.ogrenildi { background: var(--accent-soft); color: #5c410a; }
+  .hap.ogreniliyor { background: var(--pill-neutral-bg); color: var(--pill-neutral-ink); }
+  .hap.bilemedi { background: var(--pill-negative-bg); color: var(--pill-negative-ink); }
+  .hap.yeni { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+
+  /* ----- Ders üst bilgisi ----- */
+  .ders-ust { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
+  .canlar { display: flex; gap: 4px; }
+  .canlar svg { width: 22px; height: 22px; }
+  .canlar .dolu path { fill: var(--negative); }
+  .canlar .bos path { fill: none; stroke: var(--control); stroke-width: 1.5; }
+  .cubuk { flex: 1; height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+  .cubuk-dolu { height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width .4s var(--ease); }
+  .combo { min-width: 84px; text-align: right; font-size: 13px; color: var(--muted); }
+  .combo b { color: var(--text); font-weight: 600; }
+
+  /* Seçenekler */
+  .secenekler { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .secenek {
+    min-height: 56px; padding: 12px 18px; text-align: left;
+    background: var(--raised); border: 1px solid var(--control); border-radius: var(--radius-inner);
+    font-size: 16px; cursor: pointer;
+    transition: border-color .15s var(--ease), background .15s var(--ease), transform .12s var(--ease);
+  }
+  .secenek:hover:not(:disabled) { border-color: var(--text); }
+  .secenek:active:not(:disabled) { transform: scale(.99); }
+  .secenek:disabled { cursor: default; color: var(--muted); }
+  .secenek.dogru { background: var(--pill-positive-bg); border-color: var(--positive); color: var(--pill-positive-ink); }
+  .secenek.yanlis { background: var(--pill-negative-bg); border-color: var(--negative); color: var(--pill-negative-ink); }
+
+  /* Geri bildirim */
+  .geribildirim { display: none; margin-top: 16px; padding: 14px 18px; border-radius: var(--radius-inner); font-size: 15px; line-height: 1.5; }
+  .geribildirim.dogru { display: block; background: var(--pill-positive-bg); color: var(--pill-positive-ink); }
+  .geribildirim.yanlis { display: block; background: var(--pill-negative-bg); color: var(--pill-negative-ink); }
+  .geribildirim i { color: inherit; opacity: .85; }
+
+  .alt { display: flex; justify-content: flex-end; margin-top: 16px; }
+
+  /* ----- Sir Webster konuşma satırı ----- */
+  .webster { display: flex; align-items: center; gap: 16px; }
+  .webster .maskot { width: 72px; height: auto; flex-shrink: 0; transform-origin: 50% 0; }
+  .webster.zipla .maskot { animation: zipla .45s var(--ease); }
+  .webster.uzgun .maskot { animation: sallan .4s var(--ease); }
+  @keyframes zipla { 40% { transform: translateY(-10px); } }
+  @keyframes sallan { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+  .balon { flex: 1; font-size: 15px; line-height: 1.5; }
+  .balon-ad { display: block; font-size: 13px; color: var(--muted); margin-bottom: 2px; }
+
+  /* Bitiş */
+  .sonuc-sayi { font-family: var(--font-serif); font-size: 64px; line-height: 1; margin: 8px 0; }
+  .etiket-liste { list-style: none; padding: 0; margin: 8px 0 20px; display: flex; flex-wrap: wrap; gap: 6px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+
+  /* ----- Tablet ve telefon: yan menü üst çubuğa katlanır ----- */
+  @media (max-width: 900px) {
+    .uygulama { display: block; }
+    .yan {
+      display: none; position: fixed; inset: 0; z-index: 20; height: auto;
+      border: none; padding: 16px 16px 24px;
+    }
+    .yan.acik { display: flex; }
+    .yan .kapat { display: inline-flex; }
+    .telefon-ust {
+      display: flex; align-items: center; gap: 12px;
+      position: sticky; top: 0; z-index: 10; height: 52px; padding: 0 16px;
+      background: var(--ground); border-bottom: 1px solid var(--rule);
+    }
+    .telefon-ust .marka { margin: 0; padding: 0; }
+    .telefon-ust strong { flex: 1; font-weight: 600; font-size: 15px; }
+    .tuval { padding: 24px 16px 48px; }
+    .secenekler { grid-template-columns: 1fr; }
+  }
+  .kapat { display: none; position: absolute; top: 14px; right: 16px; }
+  .menu-dugme {
+    height: 44px; padding: 0 4px; background: none; border: none; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--text);
+  }
+  .menu-dugme svg { width: 22px; height: 22px; }
+
+  /* Hikaye listesi: üç hikaye, kapak gibi yan yana */
+  .hikaye-liste { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
+  .hikaye-kart { display: flex; flex-direction: column; gap: 6px; background: var(--surface); border-radius: var(--radius-card); padding: 20px; }
+  .hikaye-kart .ozet { margin: 10px 0 0; padding: 14px 16px; background: var(--raised); border: 1px solid var(--border); border-radius: var(--radius-inner); font-family: var(--font-serif); font-size: 17px; line-height: 1.5; min-height: calc(4 * 1.5em + 28px); }
+  .hikaye-kart .kelimeler { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .hikaye-kart .konu { font-size: 13px; color: var(--muted); }
+  .hikaye-kart h3 { margin: 0; font-family: var(--font-serif); font-weight: 400; font-size: 28px; line-height: 1.1; min-height: 2.2em; }
+  .hikaye-kart .tr-baslik { color: var(--muted); font-size: 14px; }
+  .hikaye-kart .skor { padding-top: 12px; font-size: 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .hikaye-kart > .dugme { align-self: flex-start; margin-top: 4px; }
+  .hikaye-kart .kelimeler { min-height: 60px; align-content: flex-start; }
+
+  /* Okuma */
+  .okuma-bas { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  .okuma-bas h2 { margin: 0; font-family: var(--font-serif); font-weight: 400; font-size: 32px; line-height: 1.1; }
+  .okuma-bas p { margin: 4px 0 0; color: var(--muted); }
+  .metin { font-family: var(--font-serif); font-size: 21px; line-height: 1.6; max-width: 66ch; }
+  .metin p { margin: 0 0 14px; }
+  .metin p:last-child { margin-bottom: 0; }
+  .metin.kucuk { font-size: 17px; max-height: 240px; overflow-y: auto; padding-right: 8px; }
+  .sozluk { text-decoration: underline; text-decoration-color: var(--control); text-decoration-thickness: 2px; text-underline-offset: 4px; cursor: pointer; }
+  .sozluk:hover, .sozluk.secili { text-decoration-color: var(--text); }
+  .soru-kelime { background: var(--accent-soft); color: #5c410a; border-radius: 4px; padding: 0 3px; cursor: help; }
+  .soru-kelime.aktif { background: var(--accent); color: #fff; }
+  .anlam-kutu { margin-top: 18px; padding: 14px 18px; border-radius: var(--radius-inner); background: var(--surface); font-size: 15px; min-height: 52px; }
+  .anlam-kutu b { font-weight: 600; }
+  .yonerge { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 16px; font-size: 14px; color: var(--muted); }
+  .yonerge .ornek-s { font-family: var(--font-serif); font-size: 17px; color: var(--text); text-decoration: underline; text-decoration-color: var(--control); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .yonerge .ornek-k { font-family: var(--font-serif); font-size: 17px; background: var(--accent-soft); color: #5c410a; border-radius: 4px; padding: 0 3px; }
+
+  /* Sorular */
+  .soru-alani { margin-top: 20px; }
+  .soru-tur { margin: 0 0 4px; font-size: 14px; color: var(--muted); }
+  .soru-metin { margin: 0 0 10px; font-size: 20px; line-height: 1.4; }
+  .alinti { margin: 0 0 16px; padding: 10px 16px; border-radius: var(--radius-inner); background: var(--surface); font-family: var(--font-serif); font-size: 18px; }
+  .secenekler.tek { grid-template-columns: 1fr; }
+  @media (max-width: 900px) { .hikaye-liste { grid-template-columns: 1fr; } .hikaye-kart { min-height: 0; } }
+</style>
+<link rel="stylesheet" href="tema.css">
+<link rel="stylesheet" href="tema-hareket.css">
+</head>
+<body data-sayfa="hikaye" data-baslik="Hikayeler">
+<div class="uygulama">
+  <aside class="yan" id="yan" aria-label="Ana menü">
+    <a class="marka" href="menu.html">
+      <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <g fill="none" stroke="#1a2133" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 18 L6 14 L3 17 M12 20 L5 20 L2 24 M13 22 L8 26 L7 30 M20 18 L26 14 L29 17 M20 20 L27 20 L30 24 M19 22 L24 26 L25 30"/>
+        </g>
+        <ellipse cx="16" cy="21" rx="5.5" ry="5" fill="#1a2133"/>
+        <circle cx="16" cy="14.5" r="4.5" fill="#1a2133"/>
+        <rect x="12.5" y="3" width="7" height="7.5" rx="0.8" fill="#1a2133"/>
+        <rect x="12.5" y="8" width="7" height="1.6" fill="#a8770f"/>
+        <rect x="10.5" y="10" width="11" height="1.6" rx="0.8" fill="#1a2133"/>
+        <circle cx="17.6" cy="14.6" r="1.9" fill="none" stroke="#a8770f" stroke-width="0.9"/>
+      </svg>
+      <span>Sir Webster<small>Yüzme ve voleybol İngilizcesi</small></span>
+    </a>
+    <button class="dugme ikincil kapat" id="menuKapat" type="button">Kapat</button>
+    <nav>
+      <div class="nav-grup">Çalış</div>
+      <a href="menu.html" data-sayfa="menu">Ana sayfa</a>
+      <a href="kartlar.html" data-sayfa="kartlar">Kelime kartları</a>
+      <a href="test.html" data-sayfa="test">Test</a>
+      <a href="bosluk.html" data-sayfa="bosluk">Boşluk doldurma</a>
+      <a href="hikaye.html" data-sayfa="hikaye">Hikayeler</a>
+      <div class="nav-grup">Hesabım</div>
+      <a href="ilerleme.html" data-sayfa="ilerleme">İlerlemem</a>
+      <a href="veri.html" data-sayfa="veri">Yedekleme</a>
+    </nav>
+    <div class="kullanici-satir">
+      <span class="bas-harf" id="ustHarf"></span>
+      <span class="ad" id="ustAd"></span>
+      <a href="index.html" id="cikis">Değiştir</a>
+    </div>
+  </aside>
+
+  <header class="telefon-ust">
+    <a class="marka" href="menu.html" aria-label="Sir Webster ana sayfa"><svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <g fill="none" stroke="#1a2133" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 18 L6 14 L3 17 M12 20 L5 20 L2 24 M13 22 L8 26 L7 30 M20 18 L26 14 L29 17 M20 20 L27 20 L30 24 M19 22 L24 26 L25 30"/>
+        </g>
+        <ellipse cx="16" cy="21" rx="5.5" ry="5" fill="#1a2133"/>
+        <circle cx="16" cy="14.5" r="4.5" fill="#1a2133"/>
+        <rect x="12.5" y="3" width="7" height="7.5" rx="0.8" fill="#1a2133"/>
+        <rect x="12.5" y="8" width="7" height="1.6" fill="#a8770f"/>
+        <rect x="10.5" y="10" width="11" height="1.6" rx="0.8" fill="#1a2133"/>
+        <circle cx="17.6" cy="14.6" r="1.9" fill="none" stroke="#a8770f" stroke-width="0.9"/>
+      </svg></a>
+    <strong id="telefonBaslik"></strong>
+    <button class="menu-dugme" id="menuAc" type="button" aria-controls="yan" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      Menü
+    </button>
+  </header>
+
+  <main class="tuval">
+<div class="sutun">
+  <div class="baslik-satir">
+    <div>
+      <h1>Hikayeler</h1>
+      <p>Hikayeyi oku, iki anlamlı kelimelerin burada ne demek olduğunu bul, sonra metin sorularını cevapla.</p>
+    </div>
+  </div>
+
+  <!-- 1) Hikaye listesi -->
+  <div id="liste">
+    <div class="hikaye-liste" id="hikayeListesi"></div>
+  </div>
+
+  <!-- 2) Okuma -->
+  <section class="ders-kart gizli" id="okuma" style="background:var(--raised);border:1px solid var(--border);border-radius:var(--radius-card);padding:28px;">
+    <div class="okuma-bas">
+      <div>
+        <h2 id="okumaBaslik"></h2>
+        <p id="okumaTr"></p>
+      </div>
+      <div class="dugme-sira">
+        <button class="dugme ikincil" id="listeyeDon">Hikayeler</button>
+        <button class="dugme" id="sorularaGec">Sorulara geç</button>
+      </div>
+    </div>
+    <p class="yonerge"><span><span class="ornek-s">Altı çizili</span> kelimeye dokun, Türkçesi çıksın.</span><span><span class="ornek-k">Altın zeminli</span> kelimelerin anlamını sorularda sen bulacaksın.</span></p>
+    <div class="metin" id="okumaMetin"></div>
+    <div class="anlam-kutu" id="anlamKutu" aria-live="polite">Bir kelimeye dokun.</div>
+  </section>
+
+  <!-- 3) Sorular -->
+  <section class="gizli" id="sorular" style="background:var(--raised);border:1px solid var(--border);border-radius:var(--radius-card);padding:28px;">
+    <div class="ders-ust">
+      <div class="canlar" id="canlar"></div>
+      <div class="cubuk" role="progressbar" aria-label="Soru ilerlemesi"><div class="cubuk-dolu" id="cubuk"></div></div>
+      <div class="combo num" id="combo"></div>
+    </div>
+    <div class="metin kucuk" id="soruMetin"></div>
+    <div class="soru-alani">
+      <p class="soru-tur" id="soruTur"></p>
+      <p class="soru-metin" id="soruYazi"></p>
+      <p class="alinti gizli" id="alinti"></p>
+      <div class="secenekler tek" id="secenekler"></div>
+      <div class="geribildirim" id="geribildirim" role="status"></div>
+      <div class="alt"><button class="dugme gizli" id="devam">Devam</button></div>
+    </div>
+  </section>
+
+  <!-- 4) Bitiş -->
+  <section class="panel gizli" id="bitis">
+    <h2 id="bitisBaslik" style="font-size:20px;margin:0;"></h2>
+    <div class="sonuc-sayi num" id="sonucSayi"></div>
+    <p id="sonucAlt" class="soluk" style="margin:0 0 16px;"></p>
+    <div class="dugme-sira">
+      <button class="dugme" id="tekrarOku">Bu hikayeyi tekrar oku</button>
+      <button class="dugme ikincil" id="bitisListe">Diğer hikayeler</button>
+      <a class="dugme ikincil" href="menu.html">Ana sayfa</a>
+    </div>
+  </section>
+
+  <section class="panel webster" id="webster" style="margin-top:var(--gap);">
+        <svg class="maskot" viewBox="0 0 200 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sir Webster">
+      <line x1="100" y1="0" x2="100" y2="22" stroke="#c9a227" stroke-width="2"/>
+      <g fill="none" stroke="#1d2a44" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="70,120 40,95 18,110"/>
+        <polyline points="68,132 34,124 12,142"/>
+        <polyline points="70,145 38,152 22,176"/>
+        <polyline points="76,156 52,176 44,200"/>
+        <polyline points="130,120 160,95 182,110"/>
+        <polyline points="132,132 166,124 188,142"/>
+        <polyline points="130,145 162,152 178,176"/>
+        <polyline points="124,156 148,176 156,200"/>
+      </g>
+      <ellipse cx="100" cy="138" rx="36" ry="32" fill="#1d2a44"/>
+      <path d="M80 118 L100 150 L120 118 Q120 166 100 168 Q80 166 80 118 Z" fill="#7a1f2b"/>
+      <circle cx="100" cy="156" r="2.5" fill="#c9a227"/>
+      <circle cx="100" cy="146" r="2.5" fill="#c9a227"/>
+      <circle cx="100" cy="92" r="30" fill="#2a3b5e"/>
+      <path d="M100 120 L84 112 L84 128 Z M100 120 L116 112 L116 128 Z" fill="#c9a227"/>
+      <circle cx="100" cy="120" r="4" fill="#9c7c17"/>
+      <circle cx="88" cy="88" r="8" fill="#fff"/>
+      <circle cx="112" cy="88" r="8" fill="#fff"/>
+      <circle cx="89" cy="89" r="4" fill="#131c2f"/>
+      <circle cx="113" cy="89" r="4" fill="#131c2f"/>
+      <circle cx="90.5" cy="87.5" r="1.3" fill="#fff"/>
+      <circle cx="114.5" cy="87.5" r="1.3" fill="#fff"/>
+      <circle cx="112" cy="88" r="11" fill="none" stroke="#c9a227" stroke-width="2.5"/>
+      <path d="M122 93 Q132 108 124 124" fill="none" stroke="#c9a227" stroke-width="1.5"/>
+      <path d="M100 104 Q92 98 82 104 Q88 110 100 106 Q112 110 118 104 Q108 98 100 104 Z" fill="#131c2f"/>
+      <ellipse cx="100" cy="64" rx="36" ry="7" fill="#131c2f"/>
+      <rect x="76" y="22" width="48" height="42" rx="3" fill="#131c2f"/>
+      <rect x="76" y="50" width="48" height="8" fill="#c9a227"/>
+      <ellipse cx="100" cy="22" rx="24" ry="4" fill="#25324f"/>
+    </svg>
+    <p class="balon"><span class="balon-ad">Sir Webster</span><span id="balon">Bir hikaye seç, efendim. İngilizcede bir kelime bazen iki ayrı şey anlatır; dikkatli oku.</span></p>
+  </section>
+</div>
+  </main>
+</div>
+
+<script>
+  // ===== Ortak yardımcılar (her sayfada aynı) =====
+  // localStorage anahtarları:
+  //   sw_kelimeler    : kelime listesi (index.html yazar)
+  //   sw_kullanicilar : kayıtlı kullanıcılar
+  //   sw_aktif        : giriş yapmış kullanıcı
+  //   sw_veri_<ad>    : o kullanıcının ilerlemesi
+  // İlerleme kuralı: bir kelime üst üste 3 kez doğru bilinince "öğrenildi" olur.
+  // Yanlış cevap seriyi sıfırlar ve kelimeyi "bilemediklerim" listesine ekler.
+  const OGRENME_SINIRI = 3;
+
+  function aktifKullanici() {
+    const ad = localStorage.getItem("sw_aktif");
+    const liste = JSON.parse(localStorage.getItem("sw_kullanicilar")) || [];
+    if (!ad || !liste.includes(ad)) {
+      window.location.href = "index.html";
+      return null;
+    }
+    return ad;
+  }
+
+  function kelimeleriOku() {
+    const k = JSON.parse(localStorage.getItem("sw_kelimeler"));
+    if (!k || k.length === 0) {
+      window.location.href = "index.html";
+      return [];
+    }
+    return k;
+  }
+
+  function veriOku(ad) {
+    const v = JSON.parse(localStorage.getItem("sw_veri_" + ad)) || {};
+    v.kelimeler = v.kelimeler || {};
+    v.hikayeler = v.hikayeler || {};
+    v.enIyiCombo = v.enIyiCombo || 0;
+    v.dersler = v.dersler || 0;
+    return v;
+  }
+
+  function veriYaz(ad, v) {
+    localStorage.setItem("sw_veri_" + ad, JSON.stringify(v));
+  }
+
+  // Bir kelimenin o kullanıcıdaki durumu
+  function durum(v, ing) {
+    return v.kelimeler[ing] || { seri: 0, dogru: 0, yanlis: 0, ogrenildi: false, bilemedi: false };
+  }
+
+  // Cevabı kaydet. Dönen değer: { yeniOgrenildi: true/false }
+  function cevapKaydet(ad, ing, dogruMu) {
+    const v = veriOku(ad);
+    const d = durum(v, ing);
+    let yeniOgrenildi = false;
+    if (dogruMu) {
+      d.dogru++;
+      d.seri++;
+      if (d.seri >= OGRENME_SINIRI && !d.ogrenildi) {
+        d.ogrenildi = true;
+        yeniOgrenildi = true;
+      }
+      if (d.seri >= OGRENME_SINIRI) d.bilemedi = false;
+    } else {
+      d.yanlis++;
+      d.seri = 0;
+      d.ogrenildi = false;
+      d.bilemedi = true;
+    }
+    d.son = new Date().toISOString();
+    v.kelimeler[ing] = d;
+    veriYaz(ad, v);
+    return { yeniOgrenildi: yeniOgrenildi };
+  }
+
+  // Kart sayfasındaki "Bilmiyordum": seri sıfırlanır, bilemediklerime girer
+  function bilmiyorumKaydet(ad, ing) {
+    const v = veriOku(ad);
+    const d = durum(v, ing);
+    d.seri = 0;
+    d.ogrenildi = false;
+    d.bilemedi = true;
+    d.son = new Date().toISOString();
+    v.kelimeler[ing] = d;
+    veriYaz(ad, v);
+  }
+
+  function enIyiComboKaydet(ad, combo, dersBitti) {
+    const v = veriOku(ad);
+    if (combo > v.enIyiCombo) v.enIyiCombo = combo;
+    if (dersBitti) v.dersler++;
+    veriYaz(ad, v);
+    return v.enIyiCombo;
+  }
+
+  function karistir(dizi) {
+    const a = dizi.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  // Soruları seç: bilemediklerim en sık, öğrenilenler en seyrek gelir
+  function agirlikliSec(kelimeler, adet, v) {
+    const havuz = kelimeler.map(function (k) {
+      const d = durum(v, k.ing);
+      let agirlik = 2;                       // hiç görülmemiş
+      if (d.bilemedi) agirlik = 5;            // bilemediklerim
+      else if (d.ogrenildi) agirlik = 1;      // öğrenilmiş
+      else if (d.dogru + d.yanlis > 0) agirlik = 3; // öğreniliyor
+      return { k: k, w: agirlik };
+    });
+    const secilen = [];
+    while (secilen.length < adet && havuz.length > 0) {
+      const toplam = havuz.reduce(function (s, x) { return s + x.w; }, 0);
+      let r = Math.random() * toplam;
+      let i = 0;
+      while (r >= havuz[i].w) { r -= havuz[i].w; i++; }
+      secilen.push(havuz[i].k);
+      havuz.splice(i, 1);
+    }
+    return secilen;
+  }
+
+  // Konu seçimine göre kelimeleri süz: "hepsi", "Yüzme", "Voleybol", "bilemedik"
+  function konuyaGore(kelimeler, konu, v) {
+    if (konu === "bilemedik") {
+      return kelimeler.filter(function (k) { return durum(v, k.ing).bilemedi; });
+    }
+    if (konu === "Yüzme" || konu === "Voleybol") {
+      return kelimeler.filter(function (k) { return k.konu === konu; });
+    }
+    return kelimeler.slice();
+  }
+
+  // Yan menü: kullanıcı adı, açık sayfa, telefonda menü düğmesi, kullanıcı değiştir
+  function ustCubuguDoldur(ad) {
+    if (!ad) return; // giriş yoksa sayfa zaten index.html'e dönüyor
+    const a = document.getElementById("ustAd");
+    const h = document.getElementById("ustHarf");
+    if (a) a.textContent = ad;
+    if (h) h.textContent = ad.charAt(0).toLocaleUpperCase("tr-TR");
+    const sayfa = document.body.dataset.sayfa;
+    document.querySelectorAll(".yan nav a").forEach(function (l) {
+      const aktif = l.dataset.sayfa === sayfa;
+      l.classList.toggle("aktif", aktif);
+      if (aktif) l.setAttribute("aria-current", "page");
+    });
+    const tb = document.getElementById("telefonBaslik");
+    if (tb) tb.textContent = document.body.dataset.baslik || "";
+    const yan = document.getElementById("yan");
+    const ac = document.getElementById("menuAc");
+    const kapat = document.getElementById("menuKapat");
+    if (ac && yan) {
+      ac.addEventListener("click", function () { yan.classList.add("acik"); ac.setAttribute("aria-expanded", "true"); });
+      kapat.addEventListener("click", function () { yan.classList.remove("acik"); ac.setAttribute("aria-expanded", "false"); ac.focus(); });
+    }
+    const cikis = document.getElementById("cikis");
+    if (cikis) cikis.addEventListener("click", function () { localStorage.removeItem("sw_aktif"); });
+  }
+
+  // Sir Webster'ı konuştur. tur: "mutlu", "uzgun" veya boş
+  function websterSoylesin(metin, tur) {
+    const kutu = document.getElementById("webster");
+    const balon = document.getElementById("balon");
+    if (!kutu || !balon) return;
+    balon.textContent = metin;
+    kutu.classList.remove("zipla", "uzgun");
+    void kutu.offsetWidth; // animasyonu yeniden başlat
+    if (tur === "mutlu") kutu.classList.add("zipla");
+    if (tur === "uzgun") kutu.classList.add("uzgun");
+  }
+
+  const OVGULER = ["Splendid!", "Jolly good!", "Bravo, efendim!", "Marvellous!", "Well done, old chap!", "Excellent!"];
+  const TESELLILER = ["Oh dear. Bir dahakine!", "Not to worry, efendim.", "Hmm, neredeyse!", "Chin up! Tekrar deneriz."];
+  function rastgele(dizi) { return dizi[Math.floor(Math.random() * dizi.length)]; }
+
+  // Canlar: çizilmiş kalpler (dolu = kalan can)
+  const KALP = '<path d="M12 20.5s-7.5-4.6-7.5-10.1A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.8c0 5.5-7.5 10.1-7.5 10.1z"/>';
+  function canlariCiz(kalan, toplam) {
+    let s = "";
+    for (let i = 0; i < toplam; i++) {
+      s += '<svg viewBox="0 0 24 24" class="' + (i < kalan ? "dolu" : "bos") + '" aria-hidden="true">' + KALP + "</svg>";
+    }
+    const kutu = document.getElementById("canlar");
+    kutu.innerHTML = s;
+    kutu.setAttribute("aria-label", kalan + " can kaldı");
+  }
+
+  // URL'deki ?mod=... değerini oku
+  function urlDegeri(ad) {
+    return new URLSearchParams(window.location.search).get(ad);
+  }
+  // ===== Ortak yardımcılar sonu =====
+
+  const ad = aktifKullanici();
+  kelimeleriOku(); // kelime listesi yoksa giriş sayfasına döner
+  ustCubuguDoldur(ad);
+
+  // ===== HİKAYELER =====
+  // [[kelime|anlam]]  : tıklanınca Türkçesi görünen kelime
+  // ((kelime|soruNo)) : anlamı soru olarak sorulacak çok anlamlı kelime
+  // anlamSorulari: ing = ilerlemesi güncellenecek kelime (kelime listesindeki adı)
+  const HIKAYELER = [
+    {
+      id: "havuz",
+      konu: "Yüzme",
+      baslik: "The Gentleman at the Pool",
+      trBaslik: "Havuzdaki Centilmen",
+      metin: [
+        "Sir Webster lived in a quiet corner above the city swimming [[pool|havuz]]. Every morning he watched the swimmers from his web. One day, a young girl named Elif came to the pool. She swam ten ((laps|h1)) without stopping. Her ((stroke|h2)) was smooth and strong, and her [[kick|ayak vuruşu]] was steady.",
+        "After the swim, Elif sat down and put her [[towel|havlu]] on her ((lap|h3)). \"I want to join the team,\" she said to the [[coach|antrenör]], \"but my family cannot pay for the trip.\"",
+        "The coach smiled. \"Don't worry. All the swimmers put their money in a ((pool|h4)), and we pay for the trip together. But there is a ((cap|h5)): only twenty swimmers can join.\" Elif was the twentieth.",
+        "Sir Webster raised his top hat. \"A good team is like a strong ((current|h6)),\" he said. \"It carries everyone forward.\""
+      ],
+      anlamSorulari: [
+        { id: "h1", ing: "lap", kelime: "laps", alinti: "She swam ten laps without stopping.", dogru: "havuz boyu, tur", yanlis: ["kucak", "kulvar"] },
+        { id: "h2", ing: "stroke", kelime: "stroke", alinti: "Her stroke was smooth and strong.", dogru: "kulaç, yüzme stili", yanlis: ["felç (inme)", "okşamak"] },
+        { id: "h3", ing: "lap", kelime: "lap", alinti: "Elif sat down and put her towel on her lap.", dogru: "kucak", yanlis: ["havuz boyu, tur", "kulvar"] },
+        { id: "h4", ing: "pool", kelime: "pool", alinti: "All the swimmers put their money in a pool.", dogru: "ortak para havuzu", yanlis: ["yüzme havuzu", "bilardo"] },
+        { id: "h5", ing: "cap", kelime: "cap", alinti: "But there is a cap: only twenty swimmers can join.", dogru: "üst sınır", yanlis: ["bone", "kapak"] },
+        { id: "h6", ing: "current", kelime: "current", alinti: "A good team is like a strong current.", dogru: "akıntı", yanlis: ["güncel, şimdiki", "elektrik akımı"] }
+      ],
+      anlamaSorulari: [
+        { soru: "Where does Sir Webster live?", dogru: "Above the city swimming pool.", yanlis: ["In Elif's house.", "Next to the sea."] },
+        { soru: "What was Elif's problem?", dogru: "Her family could not pay for the trip.", yanlis: ["She could not swim fast.", "She lost her towel."] },
+        { soru: "How will the swimmers pay for the trip?", dogru: "They will put their money together.", yanlis: ["The coach will pay for everyone.", "Sir Webster will pay for it."] },
+        { soru: "Why was Elif lucky?", dogru: "Only twenty swimmers could join, and she was the twentieth.", yanlis: ["She won a gold medal.", "The trip was free only for her."] }
+      ]
+    },
+    {
+      id: "mac",
+      konu: "Voleybol",
+      baslik: "The Match Next to the Flats",
+      trBaslik: "Apartmanların Yanındaki Maç",
+      metin: [
+        "On Saturday, Sir Webster went to watch a volleyball [[match|maç]]. The ((court|m1)) was next to an old ((block|m2)) of flats, and many neighbours watched from their windows.",
+        "Before the game, the team captain, Kaan, said: \"We ((serve|m3)) the people of this town, so let's play well for them.\" The first player to [[serve|servis atmak]] hit an ((ace|m4)), and the crowd shouted.",
+        "In the second [[set|set (maçın bölümü)]], the other team made a great [[block|blok]] at the [[net|file]] and won many [[points|sayılar]]. But Kaan's team did not give up. In the evening, the sun ((set|m5)) behind the flats, and Kaan's team won the last point.",
+        "After the game, the manager counted the money. \"We sold many tickets today,\" he said. \"Our ((net|m6)) profit is two thousand lira.\" That night, Sir Webster struck a ((match|m7)) and lit a small candle. Then he wrote in his diary: \"A fair game, a happy town.\""
+      ],
+      anlamSorulari: [
+        { id: "m1", ing: "court", kelime: "court", alinti: "The court was next to an old block of flats.", dogru: "saha, kort", yanlis: ["mahkeme", "saray"] },
+        { id: "m2", ing: "block", kelime: "block", alinti: "The court was next to an old block of flats.", dogru: "bina bloğu", yanlis: ["blok yapmak (voleybol)", "engellemek"] },
+        { id: "m3", ing: "serve", kelime: "serve", alinti: "We serve the people of this town.", dogru: "hizmet etmek", yanlis: ["servis atmak", "yemek servis etmek"] },
+        { id: "m4", ing: "ace", kelime: "ace", alinti: "The first player to serve hit an ace.", dogru: "servis ası (direkt sayı)", yanlis: ["(iskambil) as", "bir işte çok usta kişi"] },
+        { id: "m5", ing: "set", kelime: "set", alinti: "In the evening, the sun set behind the flats.", dogru: "(güneş) batmak", yanlis: ["set (maçın bölümü)", "ayarlamak"] },
+        { id: "m6", ing: "net", kelime: "net", alinti: "Our net profit is two thousand lira.", dogru: "net (kâr)", yanlis: ["file", "ağ"] },
+        { id: "m7", ing: "match", kelime: "match", alinti: "Sir Webster struck a match and lit a small candle.", dogru: "kibrit", yanlis: ["maç", "eşleşmek"] }
+      ],
+      anlamaSorulari: [
+        { soru: "Where was the volleyball court?", dogru: "Next to an old block of flats.", yanlis: ["Inside a big school.", "On the beach."] },
+        { soru: "What happened after the first serve?", dogru: "The player hit an ace and the crowd shouted.", yanlis: ["The ball hit the net.", "The referee stopped the game."] },
+        { soru: "Which team won the last point?", dogru: "Kaan's team.", yanlis: ["The other team.", "Nobody, because the game stopped."] },
+        { soru: "How much money did the club make after paying its costs?", dogru: "Two thousand lira.", yanlis: ["Two hundred lira.", "Nothing, they lost money."] }
+      ]
+    },
+    {
+      id: "yedek",
+      konu: "Voleybol",
+      baslik: "The Substitute Who Passed Two Tests",
+      trBaslik: "İki Sınavı Geçen Yedek Oyuncu",
+      metin: [
+        "Mert was a ((substitute|y1)) on the school volleyball team, so he sat on the bench most of the time. On Friday morning he had a maths exam. He was nervous, but he ((passed|y2)) it with a good grade.",
+        "In the afternoon, the team travelled to another city by ((coach|y3)). During the [[match|maç]], the [[libero|libero (savunma oyuncusu)]] hurt her knee, and the ((coach|y4)) ((pointed|y5)) at Mert. \"Your turn!\" he said.",
+        "Mert ran onto the [[court|saha]]. The other team was very strong and hit [[spike|smaç]] after spike. Then Mert made a ((dive|y6)) and saved the ball just before it touched the floor. After that, his team started to ((rally|y7)). They won the match after a very long [[rally|ralli (karşılıklı top çevirme)]].",
+        "On the bus back home, Mert smiled at Sir Webster, who was sitting on his bag. \"Today I passed two tests,\" he said."
+      ],
+      anlamSorulari: [
+        { id: "y1", ing: "substitute", kelime: "substitute", alinti: "Mert was a substitute on the school volleyball team.", dogru: "yedek oyuncu", yanlis: ["ikame malzeme", "yerine koymak"] },
+        { id: "y2", ing: "pass", kelime: "passed", alinti: "He was nervous, but he passed it with a good grade.", dogru: "(sınavı) geçmek", yanlis: ["pas vermek", "giriş kartı"] },
+        { id: "y3", ing: "coach", kelime: "coach", alinti: "The team travelled to another city by coach.", dogru: "şehirlerarası otobüs", yanlis: ["antrenör", "uçak"] },
+        { id: "y4", ing: "coach", kelime: "coach", alinti: "The coach pointed at Mert.", dogru: "antrenör", yanlis: ["şehirlerarası otobüs", "hakem"] },
+        { id: "y5", ing: "point", kelime: "pointed", alinti: "The coach pointed at Mert.", dogru: "işaret etmek", yanlis: ["sayı yapmak", "nokta koymak"] },
+        { id: "y6", ing: "dive", kelime: "dive", alinti: "Mert made a dive and saved the ball.", dogru: "plonjon (topa uzanıp atlamak)", yanlis: ["suya dalmak", "ani düşüş"] },
+        { id: "y7", ing: "rally", kelime: "rally", alinti: "After that, his team started to rally.", dogru: "toparlanmak", yanlis: ["miting yapmak", "ralli (karşılıklı top çevirme)"] }
+      ],
+      anlamaSorulari: [
+        { soru: "Why did Mert usually sit on the bench?", dogru: "Because he was a substitute.", yanlis: ["Because he was the coach.", "Because he was ill."] },
+        { soru: "How did the team travel to the other city?", dogru: "By bus.", yanlis: ["By train.", "By plane."] },
+        { soru: "Why did Mert start playing?", dogru: "The libero hurt her knee.", yanlis: ["The coach was late.", "Mert asked the referee."] },
+        { soru: "What are the \"two tests\" that Mert passed?", dogru: "The maths exam and the volleyball match.", yanlis: ["Two maths exams.", "A swimming test and a running test."] }
+      ]
+    }
+  ];
+
+  const CAN_SAYISI = 3;
+  let hikaye = null, sorular = [], no = 0, can = CAN_SAYISI, combo = 0, enIyi = 0, dogruSayisi = 0;
+
+  function goster(id) {
+    ["liste", "okuma", "sorular", "bitis"].forEach(function (x) {
+      document.getElementById(x).classList.toggle("gizli", x !== id);
+    });
+    window.scrollTo(0, 0);
+  }
+
+  function kacir(s) {
+    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  // Hikaye işaretlerini HTML'e çevir
+  function metniCiz(paragraflar) {
+    return paragraflar.map(function (p) {
+      let h = kacir(p);
+      h = h.replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g, function (_, kelime, anlam) {
+        return '<span class="sozluk" data-anlam="' + anlam.replace(/"/g, "&quot;") + '">' + kelime + "</span>";
+      });
+      h = h.replace(/\(\(([^|)]+)\|([^)]+)\)\)/g, function (_, kelime, soruNo) {
+        return '<span class="soru-kelime" data-soru="' + soruNo + '">' + kelime + "</span>";
+      });
+      return "<p>" + h + "</p>";
+    }).join("");
+  }
+
+  function listeyiCiz() {
+    const v = veriOku(ad);
+    const kutu = document.getElementById("hikayeListesi");
+    kutu.innerHTML = "";
+    HIKAYELER.forEach(function (h) {
+      const sonuc = v.hikayeler[h.id];
+      const toplam = h.anlamSorulari.length + h.anlamaSorulari.length;
+      const div = document.createElement("article");
+      div.className = "hikaye-kart";
+      div.innerHTML = '<span class="konu"></span><h3></h3><span class="tr-baslik"></span><p class="ozet"></p><div class="kelimeler"></div><div class="skor"><span class="num"></span><span class="hap"></span></div>';
+      // Hikayenin ilk cümlesi, işaretleri temizlenmiş
+      const ilk = h.metin[0].replace(/\[\[([^|\]]+)\|[^\]]+\]\]/g, "$1").replace(/\(\(([^|)]+)\|[^)]+\)\)/g, "$1");
+      div.querySelector(".ozet").textContent = ilk.split(/(?<=[.!?])\s/)[0];
+      // Bu hikayede anlamı sorulan kelimeler
+      const kelimeler = [];
+      h.anlamSorulari.forEach(function (s) { if (!kelimeler.includes(s.ing)) kelimeler.push(s.ing); });
+      const kk = div.querySelector(".kelimeler");
+      kelimeler.forEach(function (w) { const sp = document.createElement("span"); sp.className = "hap yeni"; sp.textContent = w; kk.appendChild(sp); });
+      div.querySelector(".konu").textContent = h.konu + " · " + h.anlamSorulari.length + " iki anlamlı kelime";
+      div.querySelector("h3").textContent = h.baslik;
+      div.querySelector(".tr-baslik").textContent = h.trBaslik;
+      div.querySelector(".skor .num").textContent = sonuc ? "En iyi " + sonuc.enIyi + " / " + toplam : toplam + " soru";
+      const hap = div.querySelector(".skor .hap");
+      if (!sonuc) { hap.textContent = "Okunmadı"; hap.classList.add("yeni"); }
+      else if (sonuc.enIyi === toplam) { hap.textContent = "Kusursuz"; hap.classList.add("ogrenildi"); }
+      else { hap.textContent = "Okundu"; hap.classList.add("ogreniliyor"); }
+      const b = document.createElement("button");
+      b.className = sonuc ? "dugme ikincil" : "dugme";
+      b.textContent = sonuc ? "Tekrar oku" : "Oku";
+      b.addEventListener("click", function () { hikayeAc(h); });
+      div.appendChild(b);
+      kutu.appendChild(div);
+    });
+  }
+
+  function hikayeAc(h) {
+    hikaye = h;
+    document.getElementById("okumaBaslik").textContent = h.baslik;
+    document.getElementById("okumaTr").textContent = h.trBaslik;
+    document.getElementById("okumaMetin").innerHTML = metniCiz(h.metin);
+    document.getElementById("anlamKutu").innerHTML = "Bir kelimeye dokun.";
+    goster("okuma");
+    websterSoylesin("Acele etme, efendim. Altın zeminli kelimelerin bu cümlede ne demek olduğuna dikkat et.", "");
+  }
+
+  // Okuma ekranında kelimeye tıklama
+  document.getElementById("okumaMetin").addEventListener("click", function (e) {
+    const kutu = document.getElementById("anlamKutu");
+    const t = e.target;
+    if (t.classList.contains("sozluk")) {
+      document.querySelectorAll("#okumaMetin .sozluk.secili").forEach(function (x) { x.classList.remove("secili"); });
+      t.classList.add("secili");
+      kutu.innerHTML = "<b>" + kacir(t.textContent) + "</b> · " + kacir(t.dataset.anlam);
+    } else if (t.classList.contains("soru-kelime")) {
+      kutu.innerHTML = "<b>" + kacir(t.textContent) + "</b> · Bu kelimenin birden fazla anlamı var. Burada hangisi olduğunu sorularda sen bulacaksın.";
+    }
+  });
+
+  document.getElementById("listeyeDon").addEventListener("click", function () { listeyiCiz(); goster("liste"); });
+  document.getElementById("bitisListe").addEventListener("click", function () { listeyiCiz(); goster("liste"); });
+  document.getElementById("tekrarOku").addEventListener("click", function () { hikayeAc(hikaye); });
+
+  document.getElementById("sorularaGec").addEventListener("click", function () {
+    sorular = hikaye.anlamSorulari.map(function (s) { return { tur: "anlam", s: s, siklar: karistir([s.dogru].concat(s.yanlis)) }; })
+      .concat(hikaye.anlamaSorulari.map(function (s) { return { tur: "anlama", s: s, siklar: karistir([s.dogru].concat(s.yanlis)) }; }));
+    no = 0; can = CAN_SAYISI; combo = 0; enIyi = 0; dogruSayisi = 0;
+    document.getElementById("soruMetin").innerHTML = metniCiz(hikaye.metin);
+    goster("sorular");
+    websterSoylesin("Önce kelimelerin anlamları, sonra hikaye soruları. Let us begin.", "");
+    soruGoster();
+  });
+
+  function ustBilgi() {
+    canlariCiz(can, CAN_SAYISI);
+    document.getElementById("cubuk").style.width = (no / sorular.length * 100) + "%";
+    document.getElementById("combo").innerHTML = combo >= 2 ? "Seri <b>" + combo + "</b>" : "";
+  }
+
+  function soruGoster() {
+    ustBilgi();
+    const q = sorular[no];
+    // Metindeki ilgili kelimeyi vurgula
+    document.querySelectorAll("#soruMetin .soru-kelime").forEach(function (sp) {
+      sp.classList.toggle("aktif", q.tur === "anlam" && sp.dataset.soru === q.s.id);
+    });
+    const aktif = document.querySelector("#soruMetin .soru-kelime.aktif");
+    if (aktif) aktif.scrollIntoView({ block: "nearest" });
+
+    const alinti = document.getElementById("alinti");
+    if (q.tur === "anlam") {
+      document.getElementById("soruTur").textContent = "Kelime anlamı";
+      document.getElementById("soruYazi").innerHTML = "Bu cümlede <b>" + kacir(q.s.kelime) + "</b> hangi anlamda kullanılmış?";
+      alinti.textContent = "\"" + q.s.alinti + "\"";
+      alinti.classList.remove("gizli");
+    } else {
+      document.getElementById("soruTur").textContent = "Hikaye sorusu";
+      document.getElementById("soruYazi").textContent = q.s.soru;
+      alinti.classList.add("gizli");
+    }
+    const kutu = document.getElementById("secenekler");
+    kutu.innerHTML = "";
+    q.siklar.forEach(function (sik) {
+      const b = document.createElement("button");
+      b.className = "secenek";
+      b.textContent = sik;
+      b.addEventListener("click", function () { cevapla(b, sik); });
+      kutu.appendChild(b);
+    });
+    const gb = document.getElementById("geribildirim");
+    gb.className = "geribildirim";
+    gb.textContent = "";
+    document.getElementById("devam").classList.add("gizli");
+  }
+
+  function cevapla(dugme, sik) {
+    const q = sorular[no];
+    const dogruMu = sik === q.s.dogru;
+    document.querySelectorAll(".secenek").forEach(function (b) {
+      b.disabled = true;
+      if (b.textContent === q.s.dogru) b.classList.add("dogru");
+    });
+    // Kelime anlamı soruları kelimenin ilerlemesine sayılır
+    let sonuc = { yeniOgrenildi: false };
+    if (q.tur === "anlam") sonuc = cevapKaydet(ad, q.s.ing, dogruMu);
+
+    const gb = document.getElementById("geribildirim");
+    if (dogruMu) {
+      dogruSayisi++;
+      combo++;
+      if (combo > enIyi) enIyi = combo;
+      gb.className = "geribildirim dogru";
+      gb.innerHTML = "<b>Doğru.</b>" + (q.tur === "anlam" ? " Bu cümlede " + kacir(q.s.kelime) + " = " + kacir(q.s.dogru) : "");
+      websterSoylesin(sonuc.yeniOgrenildi
+        ? "\"" + q.s.ing + "\" artık öğrenildi! Splendid!"
+        : rastgele(OVGULER), "mutlu");
+    } else {
+      dugme.classList.add("yanlis");
+      combo = 0;
+      can--;
+      gb.className = "geribildirim yanlis";
+      gb.innerHTML = "<b>Yanlış.</b> Doğrusu: " + kacir(q.s.dogru);
+      websterSoylesin(rastgele(TESELLILER) + (can > 0 ? " " + can + " can kaldı." : ""), "uzgun");
+    }
+    no++;
+    ustBilgi();
+    const devam = document.getElementById("devam");
+    devam.textContent = (can === 0 || no >= sorular.length) ? "Sonucu gör" : "Devam";
+    devam.classList.remove("gizli");
+    devam.focus();
+  }
+
+  document.getElementById("devam").addEventListener("click", function () {
+    if (can === 0 || no >= sorular.length) bitir();
+    else soruGoster();
+  });
+
+  function bitir() {
+    const canBitti = can === 0;
+    const toplam = sorular.length;
+    const rekor = enIyiComboKaydet(ad, enIyi, true);
+    const v = veriOku(ad);
+    const eski = v.hikayeler[hikaye.id];
+    v.hikayeler[hikaye.id] = {
+      enIyi: Math.max(eski ? eski.enIyi : 0, dogruSayisi),
+      son: dogruSayisi,
+      toplam: toplam,
+      tarih: new Date().toISOString()
+    };
+    veriYaz(ad, v);
+
+    goster("bitis");
+    document.getElementById("bitisBaslik").textContent = canBitti ? "Canların bitti" : "Hikaye tamamlandı";
+    document.getElementById("sonucSayi").textContent = dogruSayisi + " / " + toplam;
+    document.getElementById("sonucAlt").textContent = "Bu dersteki en uzun seri " + enIyi + " · rekorun " + rekor;
+    websterSoylesin(canBitti
+      ? "Not to worry. Hikayeyi bir kez daha okuyalım; altın zeminli kelimelere dikkat."
+      : (dogruSayisi === toplam ? "Kusursuz. Gerçek bir centilmen okur." : "A fine reading, efendim."), canBitti ? "uzgun" : "mutlu");
+  }
+
+  listeyiCiz();
+</script>
+<script src="tema.js" defer></script>
+</body>
+</html>

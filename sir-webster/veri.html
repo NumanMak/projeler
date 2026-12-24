@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yedekleme · Sir Webster</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+  /* ===== Sir Webster tasarım sistemi =====
+     taste skill "editorial-greeting" stili (seed 52631117) + impeccable craft floor.
+     Kurallar: gradient yok, dinlenen şeyde gölge yok, emoji yok, büyük harfli etiket yok.
+     Renk yalnızca veride (kelimenin durumu) ve tek birincil eylemde.
+     Yüzey rengi havuz karosundan alındı (#eef3f4); ana veri rengi Sir Webster'ın altın bandı. */
+  :root {
+    --ground: #ffffff;
+    --surface: #eef3f4;      /* havuz karosu: sayfadaki paneller */
+    --surface-2: #e3eaec;    /* bir ton koyusu: seçili ve basılı */
+    --raised: #ffffff;
+    --border: #dfe6e8;
+    --rule: #e9eef0;
+    --control: #c9d2d5;
+    --text: #1a2133;         /* lacivert mürekkep */
+    --muted: #59606b;
+    --faint: #6b7079;
+    --primary: #1a2133;      /* birincil düğme: koyu lacivert */
+    --accent: #a8770f;       /* Sir Webster'ın şapka bandı: ana veri rengi */
+    --accent-soft: #f4ead3;
+    --positive: #247b50;
+    --negative: #b42318;
+    --pill-positive-bg: #dcfae5; --pill-positive-ink: #04250e;
+    --pill-negative-bg: #fdecea; --pill-negative-ink: #7a1d14;
+    --pill-warning-bg: #fffbeb;  --pill-warning-ink: #92400e;
+    --pill-neutral-bg: #eef1f2;  --pill-neutral-ink: #3d434a;
+    --radius-card: 22px;
+    --radius-inner: 14px;
+    --radius-control: 999px;
+    --gap: 16px;
+    --pad: 20px;
+    --row-height: 63px;
+    --control-height: 40px;
+    --sidebar-width: 240px;
+    --font: "Instrument Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+    --fs-title: 24px;
+    --fs-greeting: 48px;
+    --fs-section: 16px;
+    --fs-kpi: 32px;
+    --fs-body: 15px;
+    --fs-small: 13px;
+    --ease: cubic-bezier(.2, .8, .2, 1);
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: var(--fs-body);
+    line-height: 1.5;
+  }
+  ::selection { background: var(--accent-soft); color: var(--text); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  a { color: inherit; text-underline-offset: 3px; }
+  button, input { font: inherit; color: inherit; }
+  .num { font-variant-numeric: tabular-nums; }
+  .gizli { display: none !important; }
+  .soluk { color: var(--muted); }
+
+  /* ----- Kabuk: yan menü + tuval ----- */
+  .uygulama { display: grid; grid-template-columns: var(--sidebar-width) 1fr; min-height: 100vh; }
+  .yan {
+    position: sticky; top: 0; height: 100vh;
+    display: flex; flex-direction: column;
+    padding: 24px 12px 16px;
+    border-right: 1px solid var(--rule);
+    background: var(--ground);
+  }
+  .marka {
+    display: flex; align-items: center; gap: 10px;
+    padding: 4px 10px 0; margin-bottom: 28px;
+    text-decoration: none; font-weight: 600; font-size: 16px;
+  }
+  .marka svg { width: 30px; height: 30px; flex-shrink: 0; }
+  .marka small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); line-height: 1.2; }
+  .nav-grup { font-size: 13px; color: var(--muted); padding: 0 12px; margin: 22px 0 6px; }
+  .nav-grup:first-of-type { margin-top: 0; }
+  .yan nav a {
+    display: flex; align-items: center; height: 34px;
+    padding: 0 12px; border-radius: 10px;
+    text-decoration: none; color: var(--muted); font-size: 14px;
+    transition: background .15s var(--ease), color .15s var(--ease);
+  }
+  .yan nav a:hover { background: var(--surface); color: var(--text); }
+  .yan nav a.aktif { background: var(--surface-2); color: var(--text); font-weight: 500; }
+  .kullanici-satir {
+    margin-top: auto; display: flex; align-items: center; gap: 10px;
+    padding: 12px; border-top: 1px solid var(--rule);
+  }
+  .kullanici-satir .ad { flex: 1; min-width: 0; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kullanici-satir a { font-size: 13px; color: var(--muted); }
+  .kullanici-satir a:hover { color: var(--text); }
+  .bas-harf {
+    width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--accent-soft); color: #5c410a; font-weight: 600; font-size: 13px;
+  }
+
+  .telefon-ust { display: none; }
+
+  .tuval { padding: 40px 48px 64px; min-width: 0; }
+  .sutun { max-width: 1100px; margin: 0 auto; }
+  .sutun.dar { max-width: 760px; }
+
+  /* Başlık satırı */
+  .baslik-satir { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+  .baslik-satir h1 { margin: 0; font-size: var(--fs-title); font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; }
+  .baslik-satir p { margin: 4px 0 0; color: var(--muted); }
+
+  /* ----- Panel ----- */
+  .panel {
+    background: var(--surface);
+    border-radius: var(--radius-card);
+    padding: var(--pad);
+  }
+  .panel + .panel { margin-top: var(--gap); }
+  .panel h2 { margin: 0 0 12px; font-size: var(--fs-section); font-weight: 600; }
+  .beyaz { background: var(--raised); border: 1px solid var(--border); border-radius: var(--radius-inner); }
+
+  /* ----- Düğmeler ----- */
+  .dugme {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    height: var(--control-height); padding: 0 20px;
+    border-radius: var(--radius-control); border: 1px solid transparent;
+    background: var(--primary); color: #fff;
+    font-weight: 500; font-size: 14px; text-decoration: none; cursor: pointer;
+    transition: transform .12s var(--ease), background .15s var(--ease);
+  }
+  .dugme:hover { background: #2b3550; }
+  .dugme:active { transform: scale(.97); }
+  .dugme:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+  .dugme.ikincil { background: var(--raised); color: var(--text); border-color: var(--control); }
+  .dugme.ikincil:hover { background: var(--surface); }
+  .dugme.metin { background: none; color: var(--text); border: none; padding: 0 8px; text-decoration: underline; }
+  .dugme-sira { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  /* Konu seçimi (segment) */
+  .segment { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--raised); border: 1px solid var(--border); border-radius: var(--radius-control); }
+  .segment label { cursor: pointer; }
+  .segment input { position: absolute; opacity: 0; pointer-events: none; }
+  .segment span { display: inline-block; padding: 7px 14px; border-radius: var(--radius-control); font-size: 14px; color: var(--muted); }
+  .segment label:hover span { color: var(--text); }
+  .segment input:checked + span { background: var(--primary); color: #fff; }
+  .segment input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  /* Hap (durum) */
+  .hap { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 500; white-space: nowrap; }
+  .hap.ogrenildi { background: var(--accent-soft); color: #5c410a; }
+  .hap.ogreniliyor { background: var(--pill-neutral-bg); color: var(--pill-neutral-ink); }
+  .hap.bilemedi { background: var(--pill-negative-bg); color: var(--pill-negative-ink); }
+  .hap.yeni { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+
+  /* ----- Ders üst bilgisi ----- */
+  .ders-ust { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
+  .canlar { display: flex; gap: 4px; }
+  .canlar svg { width: 22px; height: 22px; }
+  .canlar .dolu path { fill: var(--negative); }
+  .canlar .bos path { fill: none; stroke: var(--control); stroke-width: 1.5; }
+  .cubuk { flex: 1; height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+  .cubuk-dolu { height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width .4s var(--ease); }
+  .combo { min-width: 84px; text-align: right; font-size: 13px; color: var(--muted); }
+  .combo b { color: var(--text); font-weight: 600; }
+
+  /* Seçenekler */
+  .secenekler { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .secenek {
+    min-height: 56px; padding: 12px 18px; text-align: left;
+    background: var(--raised); border: 1px solid var(--control); border-radius: var(--radius-inner);
+    font-size: 16px; cursor: pointer;
+    transition: border-color .15s var(--ease), background .15s var(--ease), transform .12s var(--ease);
+  }
+  .secenek:hover:not(:disabled) { border-color: var(--text); }
+  .secenek:active:not(:disabled) { transform: scale(.99); }
+  .secenek:disabled { cursor: default; color: var(--muted); }
+  .secenek.dogru { background: var(--pill-positive-bg); border-color: var(--positive); color: var(--pill-positive-ink); }
+  .secenek.yanlis { background: var(--pill-negative-bg); border-color: var(--negative); color: var(--pill-negative-ink); }
+
+  /* Geri bildirim */
+  .geribildirim { display: none; margin-top: 16px; padding: 14px 18px; border-radius: var(--radius-inner); font-size: 15px; line-height: 1.5; }
+  .geribildirim.dogru { display: block; background: var(--pill-positive-bg); color: var(--pill-positive-ink); }
+  .geribildirim.yanlis { display: block; background: var(--pill-negative-bg); color: var(--pill-negative-ink); }
+  .geribildirim i { color: inherit; opacity: .85; }
+
+  .alt { display: flex; justify-content: flex-end; margin-top: 16px; }
+
+  /* ----- Sir Webster konuşma satırı ----- */
+  .webster { display: flex; align-items: center; gap: 16px; }
+  .webster .maskot { width: 72px; height: auto; flex-shrink: 0; transform-origin: 50% 0; }
+  .webster.zipla .maskot { animation: zipla .45s var(--ease); }
+  .webster.uzgun .maskot { animation: sallan .4s var(--ease); }
+  @keyframes zipla { 40% { transform: translateY(-10px); } }
+  @keyframes sallan { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+  .balon { flex: 1; font-size: 15px; line-height: 1.5; }
+  .balon-ad { display: block; font-size: 13px; color: var(--muted); margin-bottom: 2px; }
+
+  /* Bitiş */
+  .sonuc-sayi { font-family: var(--font-serif); font-size: 64px; line-height: 1; margin: 8px 0; }
+  .etiket-liste { list-style: none; padding: 0; margin: 8px 0 20px; display: flex; flex-wrap: wrap; gap: 6px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+
+  /* ----- Tablet ve telefon: yan menü üst çubuğa katlanır ----- */
+  @media (max-width: 900px) {
+    .uygulama { display: block; }
+    .yan {
+      display: none; position: fixed; inset: 0; z-index: 20; height: auto;
+      border: none; padding: 16px 16px 24px;
+    }
+    .yan.acik { display: flex; }
+    .yan .kapat { display: inline-flex; }
+    .telefon-ust {
+      display: flex; align-items: center; gap: 12px;
+      position: sticky; top: 0; z-index: 10; height: 52px; padding: 0 16px;
+      background: var(--ground); border-bottom: 1px solid var(--rule);
+    }
+    .telefon-ust .marka { margin: 0; padding: 0; }
+    .telefon-ust strong { flex: 1; font-weight: 600; font-size: 15px; }
+    .tuval { padding: 24px 16px 48px; }
+    .secenekler { grid-template-columns: 1fr; }
+  }
+  .kapat { display: none; position: absolute; top: 14px; right: 16px; }
+  .menu-dugme {
+    height: 44px; padding: 0 4px; background: none; border: none; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--text);
+  }
+  .menu-dugme svg { width: 22px; height: 22px; }
+
+  /* Ayarlar düzeni: solda etiket, sağda panel */
+  .ayar { display: grid; grid-template-columns: 240px 1fr; gap: 24px; padding: 28px 0; border-top: 1px solid var(--border); }
+  .ayar:first-of-type { border-top: none; padding-top: 0; }
+  .ayar h2 { margin: 0 0 4px; font-size: 16px; font-weight: 600; }
+  .ayar .aciklama { margin: 0; font-size: 14px; color: var(--muted); }
+  .ozet-tablo { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 16px; background: var(--raised); border: 1px solid var(--border); border-radius: var(--radius-inner); overflow: hidden; }
+  .ozet-tablo td { padding: 0 16px; height: 44px; border-bottom: 1px solid var(--rule); }
+  .ozet-tablo tr:last-child td { border-bottom: none; }
+  .ozet-tablo td.num { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .dosya-sec { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .dosya-sec input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .dosya-sec input[type="file"]:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .dosya-adi { font-size: 14px; color: var(--muted); }
+  .onay-kutu { margin-top: 16px; padding: 14px 16px; background: var(--pill-warning-bg); border: 1px solid #fde68a; border-radius: var(--radius-inner); color: var(--pill-warning-ink); font-size: 14px; }
+  .onay-kutu p { margin: 0 0 12px; }
+  @media (max-width: 760px) { .ayar { grid-template-columns: 1fr; gap: 12px; } }
+</style>
+<link rel="stylesheet" href="tema.css">
+<link rel="stylesheet" href="tema-hareket.css">
+</head>
+<body data-sayfa="veri" data-baslik="Yedekleme">
+<div class="uygulama">
+  <aside class="yan" id="yan" aria-label="Ana menü">
+    <a class="marka" href="menu.html">
+      <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <g fill="none" stroke="#1a2133" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 18 L6 14 L3 17 M12 20 L5 20 L2 24 M13 22 L8 26 L7 30 M20 18 L26 14 L29 17 M20 20 L27 20 L30 24 M19 22 L24 26 L25 30"/>
+        </g>
+        <ellipse cx="16" cy="21" rx="5.5" ry="5" fill="#1a2133"/>
+        <circle cx="16" cy="14.5" r="4.5" fill="#1a2133"/>
+        <rect x="12.5" y="3" width="7" height="7.5" rx="0.8" fill="#1a2133"/>
+        <rect x="12.5" y="8" width="7" height="1.6" fill="#a8770f"/>
+        <rect x="10.5" y="10" width="11" height="1.6" rx="0.8" fill="#1a2133"/>
+        <circle cx="17.6" cy="14.6" r="1.9" fill="none" stroke="#a8770f" stroke-width="0.9"/>
+      </svg>
+      <span>Sir Webster<small>Yüzme ve voleybol İngilizcesi</small></span>
+    </a>
+    <button class="dugme ikincil kapat" id="menuKapat" type="button">Kapat</button>
+    <nav>
+      <div class="nav-grup">Çalış</div>
+      <a href="menu.html" data-sayfa="menu">Ana sayfa</a>
+      <a href="kartlar.html" data-sayfa="kartlar">Kelime kartları</a>
+      <a href="test.html" data-sayfa="test">Test</a>
+      <a href="bosluk.html" data-sayfa="bosluk">Boşluk doldurma</a>
+      <a href="hikaye.html" data-sayfa="hikaye">Hikayeler</a>
+      <div class="nav-grup">Hesabım</div>
+      <a href="ilerleme.html" data-sayfa="ilerleme">İlerlemem</a>
+      <a href="veri.html" data-sayfa="veri">Yedekleme</a>
+    </nav>
+    <div class="kullanici-satir">
+      <span class="bas-harf" id="ustHarf"></span>
+      <span class="ad" id="ustAd"></span>
+      <a href="index.html" id="cikis">Değiştir</a>
+    </div>
+  </aside>
+
+  <header class="telefon-ust">
+    <a class="marka" href="menu.html" aria-label="Sir Webster ana sayfa"><svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <g fill="none" stroke="#1a2133" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 18 L6 14 L3 17 M12 20 L5 20 L2 24 M13 22 L8 26 L7 30 M20 18 L26 14 L29 17 M20 20 L27 20 L30 24 M19 22 L24 26 L25 30"/>
+        </g>
+        <ellipse cx="16" cy="21" rx="5.5" ry="5" fill="#1a2133"/>
+        <circle cx="16" cy="14.5" r="4.5" fill="#1a2133"/>
+        <rect x="12.5" y="3" width="7" height="7.5" rx="0.8" fill="#1a2133"/>
+        <rect x="12.5" y="8" width="7" height="1.6" fill="#a8770f"/>
+        <rect x="10.5" y="10" width="11" height="1.6" rx="0.8" fill="#1a2133"/>
+        <circle cx="17.6" cy="14.6" r="1.9" fill="none" stroke="#a8770f" stroke-width="0.9"/>
+      </svg></a>
+    <strong id="telefonBaslik"></strong>
+    <button class="menu-dugme" id="menuAc" type="button" aria-controls="yan" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      Menü
+    </button>
+  </header>
+
+  <main class="tuval">
+<div class="sutun dar">
+  <div class="baslik-satir">
+    <div>
+      <h1>Yedekleme</h1>
+      <p>Bütün kullanıcılar ve ilerlemeleri yalnızca bu tarayıcıda duruyor. Başka bilgisayara taşımak ya da teslim etmek için dosyaya aktar.</p>
+    </div>
+  </div>
+
+  <section class="ayar" aria-labelledby="disaBaslik">
+    <div>
+      <h2 id="disaBaslik">Dışa aktar</h2>
+      <p class="aciklama">localStorage'daki tüm veriyi <b>veriler.txt</b> olarak indirir.</p>
+    </div>
+    <div>
+      <table class="ozet-tablo"><tbody id="ozet"></tbody></table>
+      <button class="dugme" id="disaAktar">veriler.txt indir</button>
+      <div class="geribildirim" id="disaMesaj" role="status"></div>
+    </div>
+  </section>
+
+  <section class="ayar" aria-labelledby="iceBaslik">
+    <div>
+      <h2 id="iceBaslik">İçe aktar</h2>
+      <p class="aciklama">Daha önce indirdiğin <b>veriler.txt</b> dosyasını seç. Bu tarayıcıdaki verinin yerine yüklenir.</p>
+    </div>
+    <div>
+      <div class="dosya-sec">
+        <input type="file" id="dosya" accept=".txt,text/plain">
+        <label class="dugme ikincil" for="dosya">Dosya seç</label>
+        <span class="dosya-adi" id="dosyaAdi">Dosya seçilmedi</span>
+      </div>
+      <div class="onay-kutu gizli" id="onayKutu">
+        <p id="onayYazi"></p>
+        <div class="dugme-sira">
+          <button class="dugme" id="yukle">Evet, yükle</button>
+          <button class="dugme ikincil" id="vazgec">Vazgeç</button>
+        </div>
+      </div>
+      <div class="geribildirim" id="iceMesaj" role="status"></div>
+    </div>
+  </section>
+
+  <section class="panel webster" id="webster" style="margin-top:12px;">
+        <svg class="maskot" viewBox="0 0 200 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sir Webster">
+      <line x1="100" y1="0" x2="100" y2="22" stroke="#c9a227" stroke-width="2"/>
+      <g fill="none" stroke="#1d2a44" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="70,120 40,95 18,110"/>
+        <polyline points="68,132 34,124 12,142"/>
+        <polyline points="70,145 38,152 22,176"/>
+        <polyline points="76,156 52,176 44,200"/>
+        <polyline points="130,120 160,95 182,110"/>
+        <polyline points="132,132 166,124 188,142"/>
+        <polyline points="130,145 162,152 178,176"/>
+        <polyline points="124,156 148,176 156,200"/>
+      </g>
+      <ellipse cx="100" cy="138" rx="36" ry="32" fill="#1d2a44"/>
+      <path d="M80 118 L100 150 L120 118 Q120 166 100 168 Q80 166 80 118 Z" fill="#7a1f2b"/>
+      <circle cx="100" cy="156" r="2.5" fill="#c9a227"/>
+      <circle cx="100" cy="146" r="2.5" fill="#c9a227"/>
+      <circle cx="100" cy="92" r="30" fill="#2a3b5e"/>
+      <path d="M100 120 L84 112 L84 128 Z M100 120 L116 112 L116 128 Z" fill="#c9a227"/>
+      <circle cx="100" cy="120" r="4" fill="#9c7c17"/>
+      <circle cx="88" cy="88" r="8" fill="#fff"/>
+      <circle cx="112" cy="88" r="8" fill="#fff"/>
+      <circle cx="89" cy="89" r="4" fill="#131c2f"/>
+      <circle cx="113" cy="89" r="4" fill="#131c2f"/>
+      <circle cx="90.5" cy="87.5" r="1.3" fill="#fff"/>
+      <circle cx="114.5" cy="87.5" r="1.3" fill="#fff"/>
+      <circle cx="112" cy="88" r="11" fill="none" stroke="#c9a227" stroke-width="2.5"/>
+      <path d="M122 93 Q132 108 124 124" fill="none" stroke="#c9a227" stroke-width="1.5"/>
+      <path d="M100 104 Q92 98 82 104 Q88 110 100 106 Q112 110 118 104 Q108 98 100 104 Z" fill="#131c2f"/>
+      <ellipse cx="100" cy="64" rx="36" ry="7" fill="#131c2f"/>
+      <rect x="76" y="22" width="48" height="42" rx="3" fill="#131c2f"/>
+      <rect x="76" y="50" width="48" height="8" fill="#c9a227"/>
+      <ellipse cx="100" cy="22" rx="24" ry="4" fill="#25324f"/>
+    </svg>
+    <p class="balon"><span class="balon-ad">Sir Webster</span><span id="balon">Bir centilmen her zaman yedek alır. Ödevi teslim etmeden önce veriler.txt dosyasını indirmeyi unutma.</span></p>
+  </section>
+</div>
+  </main>
+</div>
+
+<script>
+  // ===== Ortak yardımcılar (her sayfada aynı) =====
+  // localStorage anahtarları:
+  //   sw_kelimeler    : kelime listesi (index.html yazar)
+  //   sw_kullanicilar : kayıtlı kullanıcılar
+  //   sw_aktif        : giriş yapmış kullanıcı
+  //   sw_veri_<ad>    : o kullanıcının ilerlemesi
+  // İlerleme kuralı: bir kelime üst üste 3 kez doğru bilinince "öğrenildi" olur.
+  // Yanlış cevap seriyi sıfırlar ve kelimeyi "bilemediklerim" listesine ekler.
+  const OGRENME_SINIRI = 3;
+
+  function aktifKullanici() {
+    const ad = localStorage.getItem("sw_aktif");
+    const liste = JSON.parse(localStorage.getItem("sw_kullanicilar")) || [];
+    if (!ad || !liste.includes(ad)) {
+      window.location.href = "index.html";
+      return null;
+    }
+    return ad;
+  }
+
+  function kelimeleriOku() {
+    const k = JSON.parse(localStorage.getItem("sw_kelimeler"));
+    if (!k || k.length === 0) {
+      window.location.href = "index.html";
+      return [];
+    }
+    return k;
+  }
+
+  function veriOku(ad) {
+    const v = JSON.parse(localStorage.getItem("sw_veri_" + ad)) || {};
+    v.kelimeler = v.kelimeler || {};
+    v.hikayeler = v.hikayeler || {};
+    v.enIyiCombo = v.enIyiCombo || 0;
+    v.dersler = v.dersler || 0;
+    return v;
+  }
+
+  function veriYaz(ad, v) {
+    localStorage.setItem("sw_veri_" + ad, JSON.stringify(v));
+  }
+
+  // Bir kelimenin o kullanıcıdaki durumu
+  function durum(v, ing) {
+    return v.kelimeler[ing] || { seri: 0, dogru: 0, yanlis: 0, ogrenildi: false, bilemedi: false };
+  }
+
+  // Cevabı kaydet. Dönen değer: { yeniOgrenildi: true/false }
+  function cevapKaydet(ad, ing, dogruMu) {
+    const v = veriOku(ad);
+    const d = durum(v, ing);
+    let yeniOgrenildi = false;
+    if (dogruMu) {
+      d.dogru++;
+      d.seri++;
+      if (d.seri >= OGRENME_SINIRI && !d.ogrenildi) {
+        d.ogrenildi = true;
+        yeniOgrenildi = true;
+      }
+      if (d.seri >= OGRENME_SINIRI) d.bilemedi = false;
+    } else {
+      d.yanlis++;
+      d.seri = 0;
+      d.ogrenildi = false;
+      d.bilemedi = true;
+    }
+    d.son = new Date().toISOString();
+    v.kelimeler[ing] = d;
+    veriYaz(ad, v);
+    return { yeniOgrenildi: yeniOgrenildi };
+  }
+
+  // Kart sayfasındaki "Bilmiyordum": seri sıfırlanır, bilemediklerime girer
+  function bilmiyorumKaydet(ad, ing) {
+    const v = veriOku(ad);
+    const d = durum(v, ing);
+    d.seri = 0;
+    d.ogrenildi = false;
+    d.bilemedi = true;
+    d.son = new Date().toISOString();
+    v.kelimeler[ing] = d;
+    veriYaz(ad, v);
+  }
+
+  function enIyiComboKaydet(ad, combo, dersBitti) {
+    const v = veriOku(ad);
+    if (combo > v.enIyiCombo) v.enIyiCombo = combo;
+    if (dersBitti) v.dersler++;
+    veriYaz(ad, v);
+    return v.enIyiCombo;
+  }
+
+  function karistir(dizi) {
+    const a = dizi.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  // Soruları seç: bilemediklerim en sık, öğrenilenler en seyrek gelir
+  function agirlikliSec(kelimeler, adet, v) {
+    const havuz = kelimeler.map(function (k) {
+      const d = durum(v, k.ing);
+      let agirlik = 2;                       // hiç görülmemiş
+      if (d.bilemedi) agirlik = 5;            // bilemediklerim
+      else if (d.ogrenildi) agirlik = 1;      // öğrenilmiş
+      else if (d.dogru + d.yanlis > 0) agirlik = 3; // öğreniliyor
+      return { k: k, w: agirlik };
+    });
+    const secilen = [];
+    while (secilen.length < adet && havuz.length > 0) {
+      const toplam = havuz.reduce(function (s, x) { return s + x.w; }, 0);
+      let r = Math.random() * toplam;
+      let i = 0;
+      while (r >= havuz[i].w) { r -= havuz[i].w; i++; }
+      secilen.push(havuz[i].k);
+      havuz.splice(i, 1);
+    }
+    return secilen;
+  }
+
+  // Konu seçimine göre kelimeleri süz: "hepsi", "Yüzme", "Voleybol", "bilemedik"
+  function konuyaGore(kelimeler, konu, v) {
+    if (konu === "bilemedik") {
+      return kelimeler.filter(function (k) { return durum(v, k.ing).bilemedi; });
+    }
+    if (konu === "Yüzme" || konu === "Voleybol") {
+      return kelimeler.filter(function (k) { return k.konu === konu; });
+    }
+    return kelimeler.slice();
+  }
+
+  // Yan menü: kullanıcı adı, açık sayfa, telefonda menü düğmesi, kullanıcı değiştir
+  function ustCubuguDoldur(ad) {
+    if (!ad) return; // giriş yoksa sayfa zaten index.html'e dönüyor
+    const a = document.getElementById("ustAd");
+    const h = document.getElementById("ustHarf");
+    if (a) a.textContent = ad;
+    if (h) h.textContent = ad.charAt(0).toLocaleUpperCase("tr-TR");
+    const sayfa = document.body.dataset.sayfa;
+    document.querySelectorAll(".yan nav a").forEach(function (l) {
+      const aktif = l.dataset.sayfa === sayfa;
+      l.classList.toggle("aktif", aktif);
+      if (aktif) l.setAttribute("aria-current", "page");
+    });
+    const tb = document.getElementById("telefonBaslik");
+    if (tb) tb.textContent = document.body.dataset.baslik || "";
+    const yan = document.getElementById("yan");
+    const ac = document.getElementById("menuAc");
+    const kapat = document.getElementById("menuKapat");
+    if (ac && yan) {
+      ac.addEventListener("click", function () { yan.classList.add("acik"); ac.setAttribute("aria-expanded", "true"); });
+      kapat.addEventListener("click", function () { yan.classList.remove("acik"); ac.setAttribute("aria-expanded", "false"); ac.focus(); });
+    }
+    const cikis = document.getElementById("cikis");
+    if (cikis) cikis.addEventListener("click", function () { localStorage.removeItem("sw_aktif"); });
+  }
+
+  // Sir Webster'ı konuştur. tur: "mutlu", "uzgun" veya boş
+  function websterSoylesin(metin, tur) {
+    const kutu = document.getElementById("webster");
+    const balon = document.getElementById("balon");
+    if (!kutu || !balon) return;
+    balon.textContent = metin;
+    kutu.classList.remove("zipla", "uzgun");
+    void kutu.offsetWidth; // animasyonu yeniden başlat
+    if (tur === "mutlu") kutu.classList.add("zipla");
+    if (tur === "uzgun") kutu.classList.add("uzgun");
+  }
+
+  const OVGULER = ["Splendid!", "Jolly good!", "Bravo, efendim!", "Marvellous!", "Well done, old chap!", "Excellent!"];
+  const TESELLILER = ["Oh dear. Bir dahakine!", "Not to worry, efendim.", "Hmm, neredeyse!", "Chin up! Tekrar deneriz."];
+  function rastgele(dizi) { return dizi[Math.floor(Math.random() * dizi.length)]; }
+
+  // Canlar: çizilmiş kalpler (dolu = kalan can)
+  const KALP = '<path d="M12 20.5s-7.5-4.6-7.5-10.1A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.8c0 5.5-7.5 10.1-7.5 10.1z"/>';
+  function canlariCiz(kalan, toplam) {
+    let s = "";
+    for (let i = 0; i < toplam; i++) {
+      s += '<svg viewBox="0 0 24 24" class="' + (i < kalan ? "dolu" : "bos") + '" aria-hidden="true">' + KALP + "</svg>";
+    }
+    const kutu = document.getElementById("canlar");
+    kutu.innerHTML = s;
+    kutu.setAttribute("aria-label", kalan + " can kaldı");
+  }
+
+  // URL'deki ?mod=... değerini oku
+  function urlDegeri(ad) {
+    return new URLSearchParams(window.location.search).get(ad);
+  }
+  // ===== Ortak yardımcılar sonu =====
+
+  const ad = aktifKullanici();
+  ustCubuguDoldur(ad);
+
+  // localStorage'daki her şeyi tek bir nesnede topla
+  function tumVeri() {
+    const veri = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const anahtar = localStorage.key(i);
+      veri[anahtar] = localStorage.getItem(anahtar);
+    }
+    return veri;
+  }
+
+  function ozetiGoster() {
+    const kullanicilar = JSON.parse(localStorage.getItem("sw_kullanicilar")) || [];
+    const tb = document.getElementById("ozet");
+    tb.innerHTML = "";
+    function satir(sol, sag) {
+      const tr = document.createElement("tr");
+      const a = document.createElement("td"); a.textContent = sol;
+      const b = document.createElement("td"); b.className = "num"; b.textContent = sag;
+      tr.appendChild(a); tr.appendChild(b); tb.appendChild(tr);
+    }
+    kullanicilar.forEach(function (k) {
+      const v = veriOku(k);
+      const ogrenilen = Object.keys(v.kelimeler).filter(function (x) { return v.kelimeler[x].ogrenildi; }).length;
+      const bilemedi = Object.keys(v.kelimeler).filter(function (x) { return v.kelimeler[x].bilemedi; }).length;
+      satir(k, ogrenilen + " öğrenildi · " + bilemedi + " bilemedi");
+    });
+    satir("Kayıtlı kullanıcı", String(kullanicilar.length));
+    satir("localStorage anahtarı", String(localStorage.length));
+  }
+
+  document.getElementById("disaAktar").addEventListener("click", function () {
+    const metin = JSON.stringify(tumVeri(), null, 2);
+    const blob = new Blob([metin], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "veriler.txt";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    const m = document.getElementById("disaMesaj");
+    m.className = "geribildirim dogru";
+    m.textContent = "veriler.txt indirildi. İndirilenler klasöründen ödev klasörüne kopyala.";
+    websterSoylesin("Splendid. Yedeğin hazır.", "mutlu");
+  });
+
+  // İçe aktarma: önce dosyayı oku ve kontrol et, sonra onay iste
+  let bekleyenVeri = null;
+
+  document.getElementById("dosya").addEventListener("change", function () {
+    const dosya = this.files[0];
+    document.getElementById("dosyaAdi").textContent = dosya ? dosya.name : "Dosya seçilmedi";
+    const m = document.getElementById("iceMesaj");
+    m.className = "geribildirim";
+    document.getElementById("onayKutu").classList.add("gizli");
+    bekleyenVeri = null;
+    if (!dosya) return;
+
+    const okuyucu = new FileReader();
+    okuyucu.onload = function () {
+      let veri;
+      try {
+        veri = JSON.parse(okuyucu.result);
+      } catch (hata) {
+        m.className = "geribildirim yanlis";
+        m.textContent = "Bu dosya okunamadı. Bu uygulamadan indirilmiş bir veriler.txt seç.";
+        websterSoylesin("Oh dear. Bu dosyayı tanıyamadım.", "uzgun");
+        return;
+      }
+      if (!veri || typeof veri !== "object" || Array.isArray(veri) || !("sw_kullanicilar" in veri)) {
+        m.className = "geribildirim yanlis";
+        m.textContent = "Dosyada Sir Webster verisi bulunamadı.";
+        websterSoylesin("Oh dear. Bu dosyada bizim verimiz yok.", "uzgun");
+        return;
+      }
+      let kullanicilar = [];
+      try { kullanicilar = JSON.parse(veri.sw_kullanicilar) || []; } catch (h) { kullanicilar = []; }
+      bekleyenVeri = veri;
+      document.getElementById("onayYazi").textContent =
+        "Dosyada " + kullanicilar.length + " kullanıcı var" + (kullanicilar.length ? " (" + kullanicilar.join(", ") + ")" : "") +
+        ". Yüklersen bu tarayıcıdaki veri silinir, yerine dosyadaki yazılır. Devam edilsin mi?";
+      document.getElementById("onayKutu").classList.remove("gizli");
+    };
+    okuyucu.readAsText(dosya, "utf-8");
+  });
+
+  document.getElementById("vazgec").addEventListener("click", function () {
+    bekleyenVeri = null;
+    document.getElementById("onayKutu").classList.add("gizli");
+    document.getElementById("dosya").value = "";
+    document.getElementById("dosyaAdi").textContent = "Dosya seçilmedi";
+  });
+
+  document.getElementById("yukle").addEventListener("click", function () {
+    if (!bekleyenVeri) return;
+    const kelimeler = localStorage.getItem("sw_kelimeler");
+    localStorage.clear();
+    Object.keys(bekleyenVeri).forEach(function (anahtar) {
+      const deger = bekleyenVeri[anahtar];
+      localStorage.setItem(anahtar, typeof deger === "string" ? deger : JSON.stringify(deger));
+    });
+    // Kelime listesi dosyada yoksa eskisini koru
+    if (!localStorage.getItem("sw_kelimeler") && kelimeler) localStorage.setItem("sw_kelimeler", kelimeler);
+
+    bekleyenVeri = null;
+    document.getElementById("onayKutu").classList.add("gizli");
+    document.getElementById("dosya").value = "";
+    document.getElementById("dosyaAdi").textContent = "Dosya seçilmedi";
+    const m = document.getElementById("iceMesaj");
+    m.className = "geribildirim dogru";
+    m.innerHTML = 'Veriler yüklendi. <a href="index.html">Giriş sayfasına dönüp</a> kullanıcını seç.';
+    // Üst çubuktaki ad artık dosyadaki aktif kullanıcı olsun
+    const yeniAktif = localStorage.getItem("sw_aktif");
+    if (yeniAktif) ustCubuguDoldur(yeniAktif);
+    websterSoylesin("Her şey yerli yerinde, efendim.", "mutlu");
+    ozetiGoster();
+  });
+
+  ozetiGoster();
+</script>
+<script src="tema.js" defer></script>
+</body>
+</html>

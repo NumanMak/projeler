@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>Nöbet 66</title>
+<meta name="claude:search" content="Anime tarzı antrenman oyunu. Kişi set, kilo ve tekrar kaydeder, dinlenme sayacı kullanır, XP kazanır, kas rütbelerini ve özgün karakter Poyraz'ı E'den S'ye yükseltir. Hazır programlar, 100'den fazla hareket, haftalık canavar ve 66 pencereli deniz feneri var. Workout tracker, gym log, fitness RPG, habit tracker.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@75..100,400..800&display=swap">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<main><section id="hero" aria-label="Karakterin"></section><section id="view"><p>Fener yükleniyor…</p></section></main>
+<nav id="nav" aria-label="Ana menü" hidden><a href="#bugun"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21l1-11h4l1 11M9 10V7h6v3M12 4v3M4 6l3 1.5M20 6l-3 1.5M6 21h12"/></svg>Bugün</a><a href="#antrenman"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6v12M3 9v6M18 6v12M21 9v6M6 12h12"/></svg>Antrenman</a><a href="#hareketler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Hareket</a><a href="#kule"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V9a5 5 0 0110 0v12M10 11v2M14 11v2M10 17v2M14 17v2M4 21h16"/></svg>Kule</a><a href="#profil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profil</a></nav>
+<dialog id="qd"><form id="qf"><h2 id="qh">Yeni alışkanlık</h2>
+<label for="qt">Alışkanlık</label><input type="text" id="qt" maxlength="60" required placeholder="Örn. 8 bardak su">
+<label for="qs">Neyi güçlendirir?</label><select id="qs"></select>
+<label for="qx">Zorluk</label><select id="qx"><option value="10">Kolay, 10 XP</option><option value="20">Orta, 20 XP</option><option value="35">Zor, 35 XP</option></select>
+<label>Hangi günler?</label><div class="chips days" id="qg"></div>
+<div class="pair"><button type="button" class="btn alt" id="qc">Vazgeç</button><button class="btn">Kaydet</button></div>
+<button type="button" id="qr" class="del">Alışkanlığı sil</button></form></dialog>
+<dialog id="dg"></dialog><dialog id="up"></dialog>
+<div id="rest" hidden><span>Dinlen</span><b id="rc">1:30</b><div class="bar"><i id="rb"></i></div><button id="rp">+15 sn</button><button id="rs">Geç</button></div>
+<div id="toast" role="status" hidden></div>
+<script src="art.js"></script><script src="data.js"></script><script src="app.js"></script>
+</body></html>
