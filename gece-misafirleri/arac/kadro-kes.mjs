@@ -5,9 +5,10 @@ import sharp from 'sharp'; import fs from 'node:fs'; import { fileURLToPath } fr
 const O = fileURLToPath(new URL('../gorsel/', import.meta.url));
 const KADRO = [
   ['kadro1.jpg', [['meral', [211, 269], [211, 326], [358, 928]], ['cem', [694, 237], [694, 294], [896, 941]], ['lale', [1203, 298], [1203, 352], [1370, 960]], ['nobetci', [1677, 262], [1677, 320], [1843, 976]]]],
-  ['gecici1.jpg', [null, null, null, ['ekin', [1672, 232], [1675, 297], [1843, 965]]]],
+  ['kadro2.jpg', [['ekin', [304, 186], [304, 262], [470, 985]], ['suna', [925, 190], [925, 256], [1117, 985]], ['arda', [1568, 195], [1568, 268], [1773, 976]]]],
+  // geçici: diğer oyunun kadrosu
   ['gecici2.jpg', [null, null, ['mert', [1196, 208], [1196, 268], [1360, 905]], ['sessiz', [1682, 265], [1680, 325], [1840, 935]]]],
-  ['gecici3.jpg', [null, ['suna', [713, 260], [713, 325], [882, 935]], ['ayna', [1196, 235], [1196, 300], [1365, 930]], ['arda', [1683, 240], [1683, 300], [1842, 940]]]],
+  ['gecici3.jpg', [null, null, ['ayna', [1196, 235], [1196, 300], [1365, 930]], null]],
 ];
 const olcu = {};
 for (const [dosya, kisiler] of KADRO) {

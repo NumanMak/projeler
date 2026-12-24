@@ -430,7 +430,7 @@ export async function dunyaKur(canvas, olcu, kisiler, ilerleme = () => {}) {
   function guncelle(dt, t) {
     const yavas = Math.min(1, dt * 5); const dar = innerWidth < innerHeight;
     let hp = [oyuncu.x, GOZ + Math.sin(d.adim * 8.4) * 0.018, oyuncu.z, oyuncu.yaw, oyuncu.pitch, 70]; let hiz = 1;
-    if (d.kamera === 'kapi') { hp = [0.1, 1.56 + Math.sin(t * 1.3) * 0.004, -3.8, 0.04 + Math.sin(t * 0.4) * 0.006, -0.03, dar ? 56 : 37]; hiz = yavas; }
+    if (d.kamera === 'kapi') { hp = [0.1, 1.56 + Math.sin(t * 1.3) * 0.004, -3.8, 0.04 + Math.sin(t * 0.4) * 0.006, dar ? 0 : -0.03, dar ? 42 : 37]; hiz = yavas; }
     else if (d.kamera === 'delik') hp = [0, 1.5, -5.07, 0, -0.06, 82];
     else if (d.kamera === 'menu') hp = [0.25, 1.5, -1.3, 0.09 + Math.sin(t * 0.15) * 0.03, 0.01, dar ? 70 : 52];
     else if (d.kamera === 'kisi' && d.hedef) { const h = d.hedef.position; hp = bakis(oyuncu.x, GOZ, oyuncu.z, h.x, 1.45, h.z, 40); hiz = yavas; }

@@ -31,4 +31,4 @@ Test: `npm test`. Kişi ve doku görselleri yapay zekâyla üretildi. `vendor` i
 
 ## Sırada
 
-Ekin, Suna, Arda, Sessiz Kadın, Mert ve Aynadaki şimdilik "İnsan mısın lan sen?" kadrosundaki yüzleri kullanıyor. Yeni kadro görselleri gelince `arac/kadro-kes.mjs` içindeki listeyi güncelleyip çalıştırmak yeterli.
+Sessiz Kadın, Mert ve Aynadaki şimdilik "İnsan mısın lan sen?" kadrosundaki yüzleri kullanıyor. Yeni kadro görselleri gelince `arac/kadro-kes.mjs` içindeki listeyi güncelleyip çalıştırmak yeterli.
