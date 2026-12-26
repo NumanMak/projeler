@@ -28,7 +28,3 @@ W A S D yürü, fare bak, E kullan, F fener, Shift hızlı, Esc duraklat.
 | `arac/kadro-kes.mjs` | Yeşil fonlu kadro görsellerini kişilere ayırır |
 
 Test: `npm test`. Kişi ve doku görselleri yapay zekâyla üretildi. `vendor` içindeki three.js MIT lisanslıdır.
-
-## Sırada
-
-Sessiz Kadın, Mert ve Aynadaki şimdilik "İnsan mısın lan sen?" kadrosundaki yüzleri kullanıyor. Yeni kadro görselleri gelince `arac/kadro-kes.mjs` içindeki listeyi güncelleyip çalıştırmak yeterli.

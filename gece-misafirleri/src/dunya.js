@@ -435,8 +435,8 @@ export async function dunyaKur(canvas, olcu, kisiler, ilerleme = () => {}) {
     else if (d.kamera === 'menu') hp = [0.25, 1.5, -1.3, 0.09 + Math.sin(t * 0.15) * 0.03, 0.01, dar ? 70 : 52];
     else if (d.kamera === 'kisi' && d.hedef) { const h = d.hedef.position; hp = bakis(oyuncu.x, GOZ, oyuncu.z, h.x, 1.45, h.z, 40); hiz = yavas; }
     else if (['goz', 'dis', 'el'].includes(d.kamera) && ziyaretci) { // yüze, ağza ya da ele yaklaş
-      const o = olcu[ziyaretci.userData.id]; const n = o[d.kamera]; const hx = ziyaretci.position.x + (n[0] - o.goz[0]) * ziyaretci.userData.w; const hy = DIK + n[1] * ziyaretci.userData.h;
-      hp = bakis(0.06, d.kamera === 'el' ? 1.3 : 1.56, -4.75, hx + Math.sin(t * 0.9) * 0.004, hy + Math.sin(t * 1.3) * 0.003, ziyaretci.position.z, d.kamera === 'el' ? 21 : 14); hiz = Math.min(1, dt * 4);
+      const o = olcu[ziyaretci.userData.id]; const n = o[d.kamera]; const hx = ziyaretci.position.x + (n[0] - o.goz[0]) * ziyaretci.userData.w; let hy = DIK + n[1] * ziyaretci.userData.h; if (d.kamera === 'el') hy = Math.max(hy, DIK + 0.16); // görselin kesik alt kenarı kadraja girmesin
+      hp = bakis(0.06, d.kamera === 'el' ? 0.95 : 1.56, -4.75, hx + Math.sin(t * 0.9) * 0.004, hy + Math.sin(t * 1.3) * 0.003, ziyaretci.position.z, 14); hiz = Math.min(1, dt * 4);
     } else if (d.gec > 0) { hiz = Math.min(1, dt * 7); d.gec -= dt; }
     poz.lerp(v3.set(hp[0], hp[1], hp[2]), hiz); yaw = aci(yaw, hp[3], hiz); pitch += (hp[4] - pitch) * hiz; fov += (hp[5] - fov) * hiz;
     d.sarsinti = Math.max(0, d.sarsinti - dt * 1.6); const sr = d.sarsinti * 0.05;

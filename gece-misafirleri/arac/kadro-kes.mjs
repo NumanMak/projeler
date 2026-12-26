@@ -6,12 +6,10 @@ const O = fileURLToPath(new URL('../gorsel/', import.meta.url));
 const KADRO = [
   ['kadro1.jpg', [['meral', [211, 269], [211, 326], [358, 928]], ['cem', [694, 237], [694, 294], [896, 941]], ['lale', [1203, 298], [1203, 352], [1370, 960]], ['nobetci', [1677, 262], [1677, 320], [1843, 976]]]],
   ['kadro2.jpg', [['ekin', [304, 186], [304, 262], [470, 985]], ['suna', [925, 190], [925, 256], [1117, 985]], ['arda', [1568, 195], [1568, 268], [1773, 976]]]],
-  // geçici: diğer oyunun kadrosu
-  ['gecici2.jpg', [null, null, ['mert', [1196, 208], [1196, 268], [1360, 905]], ['sessiz', [1682, 265], [1680, 325], [1840, 935]]]],
-  ['gecici3.jpg', [null, null, ['ayna', [1196, 235], [1196, 300], [1365, 930]], null]],
+  ['kadro3.jpg', [['sessiz', [211, 134], [210, 185], [346, 690]], ['mert', [650, 131], [648, 182], [787, 695]], ['ayna', [1099, 133], [1099, 182], [1240, 695]]], 0.68], // Antigravity görseli daha parlak, öbürlerine eşitle
 ];
 const olcu = {};
-for (const [dosya, kisiler] of KADRO) {
+for (const [dosya, kisiler, parlaklik = 1] of KADRO) {
   const { data: d, info: { width: W, height: h } } = await sharp(O + 'ham/' + dosya).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   const A = new Uint8Array(W * h);
   for (let i = 0; i < W * h; i++) {
@@ -35,7 +33,7 @@ for (const [dosya, kisiler] of KADRO) {
       buf[o] = d[i * 3]; buf[o + 1] = d[i * 3 + 1]; buf[o + 2] = d[i * 3 + 2]; buf[o + 3] = Math.min(255, a);
     }
     // iki kat büyüt: yakın planda pikseller görünmesin
-    await sharp(buf, { raw: { width: w, height: hh, channels: 4 } }).resize({ width: w * 2, kernel: 'lanczos3' }).sharpen({ sigma: 1.2 }).webp({ quality: 86, alphaQuality: 95 }).toFile(O + `kisi-${id}.webp`);
+    await sharp(buf, { raw: { width: w, height: hh, channels: 4 } }).resize({ width: w * 2, kernel: 'lanczos3' }).sharpen({ sigma: 1.2 }).modulate({ brightness: parlaklik }).webp({ quality: 86, alphaQuality: 95 }).toFile(O + `kisi-${id}.webp`);
     const [goz, dis, el] = nokta.map(([x, y]) => [+((x - x0) / w).toFixed(3), +(1 - (y - y0) / hh).toFixed(3)]);
     olcu[id] = { oran: +(w / hh).toFixed(4), goz, dis, el };
   }
