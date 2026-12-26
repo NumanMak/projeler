@@ -1,110 +1,152 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { yeniOyun, geceBaslat, karar, testYap, geceyiBitir, siradaki, disariAt, KAPASITE, ZORLUK } from '../src/sim.js';
-import { SIGNS, generateVisitor } from '../src/gen.js';
+import * as S from '../src/sim.js';
 import { rng } from '../src/rng.js';
+import { KADRO, BELIRTI, YIL } from '../src/veri.js';
 
-test('aynı tohum aynı gece kuyruğunu üretir', () => {
-  const a = yeniOyun(42, 'normal'); geceBaslat(a);
-  const b = yeniOyun(42, 'normal'); geceBaslat(b);
-  assert.deepEqual(a.kapi, b.kapi);
-});
+const k = (id, yaratik) => ({ ...S.kisiUret(rng(5), id, yaratik), yeni: false });
 
-test('her gece en az bir yaratık var ve yaratıklar günün belirtisini taşır', () => {
-  for (const z of Object.keys(ZORLUK)) {
-    for (let seed = 1; seed <= 30; seed++) {
-      const s = yeniOyun(seed, z); geceBaslat(s);
-      const y = s.kapi.filter((v) => v.yaratik);
-      assert.ok(y.length >= 1);
-      for (const v of y) assert.ok(v.belirtiler.includes(s.gunBelirtisi));
-      for (const v of s.kapi.filter((x) => !x.yaratik)) assert.equal(v.belirtiler.length, 0);
-    }
+test('yaratıkta en az iki, insanda en çok bir belirti olur', () => {
+  for (const zorluk of Object.keys(S.ZORLUK)) for (let i = 0; i < 300; i++) {
+    const g = Object.keys(BELIRTI)[i % 8];
+    const y = S.kisiUret(rng(i), 'elif', true, { zorluk, gunun: g });
+    assert.ok(y.belirtiler.length >= 2);
+    assert.equal(new Set(y.belirtiler).size, y.belirtiler.length);
+    assert.ok(S.kisiUret(rng(i), 'elif', false, { zorluk }).belirtiler.length <= 1);
   }
 });
 
-test('belirtiler ilgili testte görünür, insanlarda görünmez', () => {
-  const s = yeniOyun(7, 'kolay'); geceBaslat(s); s.enerji = 99;
-  for (const v of s.kapi) {
-    for (const k of v.belirtiler) {
-      const { test: t, sec } = SIGNS[k];
-      testYap(s, v, t, sec);
-    }
-    if (!v.yaratik) {
-      testYap(s, v, 'arac', 'ayna'); testYap(s, v, 'gorsel', 'golge');
-      assert.ok(v.bulgular.every((b) => !/yansıması yok|gölgesi yok/.test(b.metin)));
-    }
+test('yakın planı olmayan karakterde görsel belirti çıkmaz, test de açılmaz', () => {
+  for (let i = 0; i < 300; i++) {
+    const y = S.kisiUret(rng(i), 'elif', true, { gunun: 'dis', yakin: false });
+    assert.ok(y.belirtiler.length >= 2 && !y.belirtiler.some((b) => ['dis', 'goz', 'el'].includes(b)));
+    assert.equal(S.testAc({ enerji: 5, ev: [] }, y, 'dis').ok, false);
   }
 });
 
-test('enerji yetmezse test yapılmaz, tekrar bakmak bedava', () => {
-  const s = yeniOyun(3, 'zor'); geceBaslat(s);
-  const v = siradaki(s);
-  s.enerji = 2;
-  assert.ok(testYap(s, v, 'arac', 'isi').ok);
+test('ölçümler belirtiyle tutarlıdır', () => {
+  for (let i = 0; i < 400; i++) {
+    const x = S.kisiUret(rng(i), 'riza', i % 2 === 0);
+    const has = (b) => x.belirtiler.includes(b);
+    assert.equal(x.isi < 35, has('isi'));
+    assert.equal(x.kalp.bozuk, has('kalp'));
+    const d = x.kimlik;
+    const uyumsuz = d.foto !== 'riza' || d.dogum !== YIL - KADRO.riza.yas || d.memleket !== KADRO.riza.memleket;
+    assert.equal(uyumsuz, has('kimlik'));
+  }
+});
+
+test('memleketler birbirinden farklıdır, yoksa sahte kimlik ayırt edilemez', () => {
+  const m = Object.values(KADRO).map((x) => x.memleket);
+  assert.equal(new Set(m).size, m.length);
+});
+
+test('ilk gece bir insan bir yaratık gelir; aynı tohum aynı geceyi verir', () => {
+  for (let i = 1; i < 60; i++) {
+    const a = S.yeniOyun(i); S.geceBaslat(a);
+    const b = S.yeniOyun(i); S.geceBaslat(b);
+    assert.deepEqual(a, b);
+    assert.equal(a.kapi.filter((x) => x.yaratik).length, 1);
+  }
+});
+
+test('enerji düşer, bitince test açılmaz, eski test bedavadır; hemşire ölçümü bedava yapar', () => {
+  const s = S.yeniOyun(3); S.geceBaslat(s);
+  const x = S.siradaki(s);
+  s.enerji = 1;
+  assert.ok(S.testAc(s, x, 'dis').ok);
   assert.equal(s.enerji, 0);
-  assert.equal(testYap(s, v, 'sorgu', 'yas').ok, false);
-  assert.ok(testYap(s, v, 'arac', 'isi').bedava);
+  assert.equal(S.testAc(s, x, 'goz').ok, false);
+  assert.ok(S.testAc(s, x, 'dis').bedava);
+  s.ev = [k('nermin', false)];
+  assert.ok(S.testAc(s, x, 'isi').ok);
 });
 
-test('ev doluyken al reddedilir; dışarı atınca yer açılır', () => {
-  const s = yeniOyun(5, 'normal'); geceBaslat(s);
-  while (s.evdekiler.length < KAPASITE) s.evdekiler.push({ id: 900 + s.evdekiler.length, ad: 'X', bulgular: [], belirtiler: [] });
-  assert.ok(karar(s, 'al').hata);
+test('kapasite dolunca alınmaz', () => {
+  const s = S.yeniOyun(4); S.geceBaslat(s);
+  s.ev = ['a', 'b', 'c', 'd', 'e'].map(() => k('elif', false));
+  assert.ok(S.karar(s, true).hata);
   assert.equal(s.sira, 0);
-  assert.ok(disariAt(s, s.evdekiler[2].id).mesaj);
-  assert.ok(karar(s, 'al').mesaj);
+  assert.ok(S.karar(s, false).ok);
 });
 
-test('insanı göndermek terk sayısını artırır, yaratığı göndermek artırmaz', () => {
-  const s = yeniOyun(11, 'normal'); geceBaslat(s);
-  const n = s.kapi.length;
-  for (let i = 0; i < n; i++) {
-    const v = siradaki(s); const once = s.terk;
-    karar(s, 'gonder');
-    assert.equal(s.terk, once + (v.yaratik ? 0 : 1));
+test('savunma yetmezse can gider, bekçi iki kişi sayılır', () => {
+  const s = S.yeniOyun(4); s.gun = 4;
+  s.ev = [k('elif', false)];
+  assert.equal(S.geceBitir(s).canKaybi, 1);
+  s.gun = 4; s.ev = [k('baran', false)];
+  assert.equal(S.geceBitir(s).canKaybi, 0);
+});
+
+test('yaratık bir insanı öldürür; insan yoksa sana saldırır', () => {
+  const s = S.yeniOyun(4);
+  s.ev = [k('elif', true), k('riza', false), k('cemal', false)];
+  S.geceBitir(s);
+  assert.equal(s.ev.length, 2);
+  assert.equal(s.oluler.length, 1);
+  s.ev = [k('elif', true)]; s.gun = 1;
+  assert.equal(S.geceBitir(s).saldiran, 'elif');
+});
+
+test('sonlar', () => {
+  const son = (ev, can = 3) => { const s = S.yeniOyun(4); s.gun = 7; s.ev = ev; s.can = can; return S.geceBitir(s).bitti; };
+  assert.equal(son([k('elif', false), k('riza', false), k('cemal', false)]), 'iyi');
+  assert.equal(son([k('baran', false)]), 'buruk');
+  assert.equal(son([]), 'yalniz');
+  assert.equal(son([], 1), 'olum');
+  assert.equal(son([k('elif', true), k('riza', false), k('cemal', false), k('selin', false)]), 'sizdi');
+  assert.equal(son([k('elif', true), k('riza', true), k('cemal', true), k('selin', false)]), 'ele');
+});
+
+test('tuz yaratığı kaçırır, insana dokunmaz, sayılıdır', () => {
+  const s = S.yeniOyun(4); S.geceBaslat(s);
+  s.kapi = [k('elif', true), k('riza', false)]; s.tuz = 2;
+  assert.equal(S.tuzAt(s, S.siradaki(s)).yaratik, true);
+  assert.equal(s.sira, 1);
+  assert.ok(s.gidenler.some((x) => x.id === 'elif'));
+  assert.equal(S.tuzAt(s, S.siradaki(s)).yaratik, false);
+  assert.equal(s.sira, 1);
+  assert.equal(s.tuz, 0);
+  assert.ok(S.tuzAt(s, k('cemal', true)).hata);
+});
+
+test('maşa yaratığı bitirir; insana vurmak o gece gereken savunmayı artırır', () => {
+  const s = S.yeniOyun(4); S.geceBaslat(s);
+  s.kapi = [k('elif', true)]; const once = s.gidenler.length;
+  S.masaVur(s, S.siradaki(s));
+  assert.equal(s.gidenler.length, once);
+  assert.equal(S.gereken(s), S.GEREKEN[0]);
+  s.ev = [k('riza', false)];
+  S.masaVur(s, s.ev[0]);
+  assert.equal(s.ev.length, 0);
+  assert.equal(S.gereken(s), S.GEREKEN[0] + 1);
+  assert.equal(S.geceBitir(s).canKaybi, 1);
+  assert.equal(s.ses, 0);
+});
+
+// Stratejilerin sonucu: dikkatli oyuncu kazanabilmeli, rastgele oynayan çoğunlukla kaybetmeli.
+const DORT = ['hikmet', 'nermin', 'cemal', 'elif'];
+function oyna(seed, zorluk, sec) {
+  const s = S.yeniOyun(seed, zorluk, seed % 2 ? DORT : undefined);
+  while (!s.bitti) {
+    S.geceBaslat(s);
+    while (S.siradaki(s)) { const x = S.siradaki(s); if (S.karar(s, sec(s, x)).hata) S.karar(s, false); }
+    S.geceBitir(s);
   }
-});
-
-const mk = (yaratik, id) => generateVisitor(rng(id), { id, yaratik });
-
-test('ev doluyken insanı göndermek terk sayılmaz', () => {
-  const s = yeniOyun(12, 'normal'); geceBaslat(s);
-  s.kapi[0].yaratik = false;
-  while (s.evdekiler.length < KAPASITE) s.evdekiler.push({ id: 800 + s.evdekiler.length, ad: 'X', bulgular: [], belirtiler: [] });
-  karar(s, 'gonder');
-  assert.equal(s.terk, 0);
-});
-
-test('içerideki yaratık gece sonunda birini öldürür veya dönüştürür', () => {
-  for (let seed = 1; seed <= 20; seed++) {
-    const s = yeniOyun(seed, 'normal');
-    s.evdekiler = [mk(true, 1), mk(false, 2), mk(false, 3), mk(false, 4)];
-    geceyiBitir(s);
-    assert.equal(s.evdekiler.filter((x) => !x.yaratik).length, 2);
-  }
-});
-
-test('yaratıklar çoğunluğu ele geçirirse kötü son', () => {
-  const s = yeniOyun(2, 'normal');
-  s.evdekiler = [mk(true, 1), mk(true, 2), mk(true, 3), mk(false, 4), mk(false, 5), mk(false, 6), mk(false, 7)];
-  assert.equal(geceyiBitir(s).bitti, 'kotu_ele');
-});
-
-test('hiç insan kalmadıysa oyuncu ölür', () => {
-  const s = yeniOyun(2, 'normal');
-  s.evdekiler = [mk(true, 1)];
-  assert.equal(geceyiBitir(s).bitti, 'kotu_olum');
-});
-
-test('7. gece sonunda iyi veya nötr son belirlenir; öncesinde gün ilerler', () => {
-  const s = yeniOyun(9, 'kolay');
-  s.evdekiler = Array.from({ length: 4 }, (_, i) => ({ id: i + 1, ad: 'A', yaratik: false, bulgular: [], belirtiler: [] }));
-  s.gun = 3; geceBaslat(s);
-  assert.equal(geceyiBitir(s).bitti, null);
-  assert.equal(s.gun, 4);
-  s.gun = 7; geceBaslat(s);
-  assert.equal(geceyiBitir(s).bitti, 'iyi');
-  s.terk = 9;
-  s.gun = 7; geceBaslat(s);
-  assert.equal(geceyiBitir(s).bitti, 'notr');
+  return s.bitti;
+}
+test('denge: dikkat ödüllendirilir', () => {
+  const say = (z, f) => { let n = 0; for (let i = 0; i < 400; i++) if (oyna(i, z, f) === 'iyi') n++; return n / 400; };
+  const dikkatli = (s, x) => {
+    let g = ['nefes', 'hikaye'].filter((b) => x.belirtiler.includes(b)).length;
+    const sira = [s.haber.soylenen, ...S.TEST.filter((t) => t !== s.haber.soylenen)].filter((t) => S.TEST.includes(t));
+    const kalan = s.kapi.length - s.sira;
+    let hak = Math.floor(s.enerji / kalan);
+    for (const t of sira) { if (g >= 2 || hak-- <= 0) break; if (S.testAc(s, x, t).ok && x.belirtiler.includes(t)) g++; }
+    return g === 0;
+  };
+  const o = {};
+  for (const z of Object.keys(S.ZORLUK)) o[z] = [say(z, dikkatli), say(z, (s, x) => (x.id.length * s.seed) % 2 === 0), say(z, () => true)];
+  console.log('iyi son oranı [dikkatli, rastgele, herkesi al]:', JSON.stringify(o));
+  assert.ok(o.normal[0] > 0.3 && o.normal[1] < 0.25 && o.normal[2] < 0.1);
 });
