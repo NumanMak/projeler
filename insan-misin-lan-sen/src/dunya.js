@@ -460,7 +460,7 @@ export async function dunyaKur(canvas, olcu, ilerleme = () => {}) {
   const aci = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
   function guncelle(dt, t) {
     // kamera
-    let hp = [oyuncu.x, GOZ + Math.sin(d.adim * 8.4) * 0.018, oyuncu.z, oyuncu.yaw, oyuncu.pitch, 70]; let hiz = 1;
+    let hp = [oyuncu.x, GOZ + Math.sin(d.adim * 8.4) * 0.018, oyuncu.z, oyuncu.yaw, oyuncu.pitch, innerWidth < innerHeight ? 84 : 70]; let hiz = 1;
     if (d.kamera === 'kapi') { hp = [0.1, 1.55 + Math.sin(t * 1.3) * 0.004, -3.75, 0.05 + Math.sin(t * 0.4) * 0.006, -0.05, innerWidth < innerHeight ? 60 : 44]; hiz = Math.min(1, dt * 5); } else if (d.kamera === 'delik') { hp = [0, 1.5, -4.93, 0, -0.06, 88]; hiz = 1; } else if (d.kamera === 'kisi' && d.hedef) { const h = d.hedef.position; const yy = 1.45 - GOZ; const u = Math.hypot(h.x - oyuncu.x, h.z - oyuncu.z); hp = [oyuncu.x, GOZ, oyuncu.z, Math.atan2(oyuncu.x - h.x, oyuncu.z - h.z), Math.atan2(yy, u), 40]; hiz = Math.min(1, dt * 5); } else if (d.kamera === 'sahne') { hp = [d.kare[0], d.kare[1] + Math.sin(t * 1.4) * 0.006, d.kare[2], d.kare[3] + Math.sin(t * 0.5) * 0.008, d.kare[4] + Math.sin(t * 1.4) * 0.006, d.kare[5]]; hiz = Math.min(1, dt * d.kareHiz); } else if (d.gec > 0) { hiz = Math.min(1, dt * 7); d.gec -= dt; }
     poz.lerp(v3.set(hp[0], hp[1], hp[2]), hiz); yaw = aci(yaw, hp[3], hiz); pitch += (hp[4] - pitch) * hiz; fov += (hp[5] - fov) * hiz;
     d.sarsinti = Math.max(0, d.sarsinti - dt * 1.6); const sr = d.sarsinti * 0.05;

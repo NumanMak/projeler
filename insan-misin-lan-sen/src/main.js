@@ -22,6 +22,9 @@ let oturum = 0; // eski zamanlayıcılar yeni oyuna karışmasın
 let kilitVardi = false;
 let yaziZ = 0;
 const tus = new Set();
+let dokunmatik = matchMedia('(pointer: coarse)').matches; // telefon ve tablet
+const cubuk = { id: null, x: 0, y: 0 }; // sol başparmak: yürüme, -1 ile 1 arası
+const bakis = { id: null, x: 0, y: 0 }; // sağ başparmak: bakma
 
 // ---------- Arayüz ----------
 let bildirimZ;
@@ -31,10 +34,10 @@ function bildir(metin, sn = 4) {
 }
 const perde = (a) => $('perde').classList.toggle('acik', a);
 function kilitle() {
-  if (mod !== 'serbest' || document.pointerLockElement) return;
+  if (dokunmatik || mod !== 'serbest' || document.pointerLockElement) return;
   try { canvas.requestPointerLock()?.catch?.(() => {}); } catch { /* sürükleyerek bakma yedekte */ }
 }
-function kilitBirak() { kilitVardi = false; if (document.pointerLockElement) document.exitPointerLock(); }
+function kilitBirak() { kilitVardi = false; parmakBirak(); if (document.pointerLockElement) document.exitPointerLock(); }
 
 function sayfa(html, { sinif = '', bagla = {} } = {}) {
   mod = 'sayfa'; kilitBirak(); tus.clear();
@@ -44,7 +47,7 @@ function sayfa(html, { sinif = '', bagla = {} } = {}) {
   hudGizle(true);
 }
 function sayfaKapat() { $('sayfa').hidden = true; mod = 'serbest'; hudGizle(false); hud(); kilitle(); }
-const hudGizle = (g) => { for (const i of ['hud', 'gorev', 'nisan']) $(i).hidden = g; if (g) $('istem').hidden = true; };
+const hudGizle = (g) => { for (const i of ['hud', 'gorev', 'nisan']) $(i).hidden = g; $('dokun').hidden = g || !dokunmatik; if (g) $('istem').hidden = true; };
 
 function hud() {
   if (!S) return;
@@ -55,7 +58,7 @@ function hud() {
     <i>Savunma</i><span class="${var_ < gerek ? 'az' : ''}">${var_} / ${gerek} gerekli</span><br>
     <i>Tuz</i>${S.tuz} avuç`;
   let g;
-  if (kesik) g = 'Elektrik kesildi. Sigorta koridorun sonunda. Fener: F';
+  if (kesik) g = 'Elektrik kesildi. Sigorta koridorun sonunda.' + (dokunmatik ? '' : ' Fener: F');
   else if (S.faz === 'gunduz') g = S.tvIzlendi ? 'Evdekilerle konuş. Hazır olunca yatağa git, geceyi başlat.' : 'Oturma odasındaki televizyona bak.';
   else if (caldi) g = 'Kapı çalıyor.';
   else g = Sim.siradaki(S) ? 'Gece. Bekle.' : 'Bu gece başka gelen yok. Yatağa git.';
@@ -384,7 +387,7 @@ function testEt(kisi, t) {
   } else y.innerHTML = `<div class="mercek"><img src="${gorselYol(kisi, t)}" alt="${BELIRTI[t].ad} yakın plan"></div>`;
   y.insertAdjacentHTML('beforeend', `<p class="aciklama">${aciklama}</p><div class="yargi"><button class="dugme" id="y-iyi">Normal görünüyor</button><button class="dugme sup" id="y-kotu">Bir tuhaflık var</button></div>`);
   const m = y.querySelector('.mercek');
-  if (m) m.onpointermove = (e) => { const r = m.getBoundingClientRect(); m.style.setProperty('--x', `${((e.clientX - r.left) / r.width) * 100}%`); m.style.setProperty('--y', `${((e.clientY - r.top) / r.height) * 100}%`); };
+  if (m) m.onpointerdown = m.onpointermove = (e) => { const r = m.getBoundingClientRect(); const ust = e.pointerType === 'touch' ? 50 : 0; /* ışık parmağın altında kalmasın */ m.style.setProperty('--x', `${((e.clientX - r.left) / r.width) * 100}%`); m.style.setProperty('--y', `${((e.clientY - ust - r.top) / r.height) * 100}%`); };
   if (t === 'isi') {
     const out = y.querySelector('output'); let v = 22; const z = setInterval(() => {
       v += (kisi.isi - v) * 0.16; if (Math.abs(kisi.isi - v) < 0.06) { v = kisi.isi; clearInterval(z); Ses.bip(); } out.textContent = v.toFixed(1).replace('.', ',');
@@ -513,16 +516,16 @@ function menu() {
   { sinif: 'menu', bagla: { yeni: () => basla(Sim.yeniOyun(Date.now() % 1e9, zorluk, yakinlar), true), nasil, ...(k && { devam: () => basla(k, false) }) } });
   $('sayfa').querySelectorAll('[data-z]').forEach((b) => { b.onclick = () => { zorluk = b.dataset.z; menu(); }; });
 }
-const TUSLAR = '<p class="kucuk"><kbd>W A S D</kbd>yürü &nbsp; <kbd>Fare</kbd>bak &nbsp; <kbd>E</kbd>etkileşim &nbsp; <kbd>F</kbd>fener &nbsp; <kbd>Shift</kbd>hızlı &nbsp; <kbd>Esc</kbd>duraklat</p>';
-function nasil() { sayfa(`<h2>Nasıl oynanır</h2>${KURAL}${TUSLAR}<div class="dugmeler"><button class="dugme ana" id="geri">Geri</button></div>`, { bagla: { geri: menu } }); }
+const TUSLAR = () => (dokunmatik ? '<p class="kucuk">Yürümek için ekranın sol yarısına basıp sürükle, sonuna kadar itersen hızlanırsın. Bakmak için sağ yarıda parmağını kaydır. Kapı, televizyon ya da yatağa yaklaşınca çıkan düğmeye dokun.</p>' : '<p class="kucuk"><kbd>W A S D</kbd>yürü &nbsp; <kbd>Fare</kbd>bak &nbsp; <kbd>E</kbd>etkileşim &nbsp; <kbd>F</kbd>fener &nbsp; <kbd>Shift</kbd>hızlı &nbsp; <kbd>Esc</kbd>duraklat</p>');
+function nasil() { sayfa(`<h2>Nasıl oynanır</h2>${KURAL}${TUSLAR()}<div class="dugmeler"><button class="dugme ana" id="geri">Geri</button></div>`, { bagla: { geri: menu } }); }
 function basla(durum, yeni) {
   oturum++; S = durum; S.tuz ??= Sim.ZORLUK[S.zorluk].tuz; zorluk = S.zorluk; kesik = null; caldi = false; gorusme = null; Ses.baslat();
   D.faz(false); D.elektrik(true); D.ziyaretci(null); D.siluet(null); D.kapiAc(false); D.uyku(false); sahneSon(); D.kamera('serbest'); D.evdekiler(S.ev.map((x) => x.id));
   Object.assign(D.durum, { tv: true, fener: false }); Object.assign(D.oyuncu, { x: 0, z: 1.2, yaw: 0.5, pitch: 0 });
-  if (yeni) { Kayit.kaydet(S); sayfa(`<h2>1. gün</h2><p>${GUN_BASI[0]}</p>${KURAL}${TUSLAR}<div class="dugmeler"><button class="dugme ana" id="devam">Başla</button></div>`, { bagla: { devam: sayfaKapat } }); } else gunBasi();
+  if (yeni) { Kayit.kaydet(S); sayfa(`<h2>1. gün</h2><p>${GUN_BASI[0]}</p>${KURAL}${TUSLAR()}<div class="dugmeler"><button class="dugme ana" id="devam">Başla</button></div>`, { bagla: { devam: sayfaKapat } }); } else gunBasi();
 }
 function duraklat() {
-  sayfa(`<h2>Duraklatıldı</h2>${TUSLAR}<p class="kucuk">Oyun her sabah kaydedilir.</p><div class="dugmeler"><button class="dugme ana" id="devam">Devam et</button><button class="dugme" id="cik">Ana menü</button></div>`, { sinif: 'saydam', bagla: { devam: sayfaKapat, cik: menu } });
+  sayfa(`<h2>Duraklatıldı</h2>${TUSLAR()}<p class="kucuk">Oyun her sabah kaydedilir.</p><div class="dugmeler"><button class="dugme ana" id="devam">Devam et</button><button class="dugme" id="cik">Ana menü</button></div>`, { sinif: 'saydam', bagla: { devam: sayfaKapat, cik: menu } });
 }
 
 // ---------- Girdi ----------
@@ -551,8 +554,42 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyF') { D.durum.fener = !D.durum.fener; Ses.tik(); }
 });
 addEventListener('keyup', (e) => tus.delete(e.code));
-addEventListener('blur', () => tus.clear());
-document.addEventListener('mousemove', (e) => { if (mod === 'serbest' && (document.pointerLockElement === canvas || e.buttons)) D.bak(e.movementX, e.movementY); });
+addEventListener('blur', () => { tus.clear(); parmakBirak(); });
+
+// Dokunmatik: sol yarı yürüme çubuğu, sağ yarı bakış
+function dokunmatikYap(v) {
+  dokunmatik = v; document.documentElement.classList.toggle('dok', v); $('dokun').hidden = !v || mod !== 'serbest';
+  if (!v) parmakBirak(); if (S) hud();
+}
+function parmakBirak() {
+  cubuk.id = bakis.id = null; cubuk.x = cubuk.y = 0; const c = $('cubuk'); c.classList.remove('acik'); c.removeAttribute('style'); c.firstChild.removeAttribute('style');
+}
+const CAP = 52; // çubuğun piksel yarıçapı
+addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch' && !dokunmatik) dokunmatikYap(true); }, true);
+addEventListener('keydown', (e) => { if (dokunmatik && ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyE'].includes(e.code)) dokunmatikYap(false); }, true);
+canvas.addEventListener('pointerdown', (e) => {
+  if (e.pointerType !== 'touch' || mod !== 'serbest') return;
+  if (e.clientX < innerWidth / 2 && cubuk.id === null) {
+    Object.assign(cubuk, { id: e.pointerId, ox: e.clientX, oy: e.clientY });
+    const c = $('cubuk'); c.classList.add('acik'); c.style.left = `${e.clientX}px`; c.style.top = `${e.clientY}px`;
+  } else if (bakis.id === null) Object.assign(bakis, { id: e.pointerId, x: e.clientX, y: e.clientY });
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (mod !== 'serbest') return;
+  if (e.pointerId === cubuk.id) {
+    let x = (e.clientX - cubuk.ox) / CAP; let y = (e.clientY - cubuk.oy) / CAP; const u = Math.hypot(x, y); if (u > 1) { x /= u; y /= u; }
+    Object.assign(cubuk, u < 0.15 ? { x: 0, y: 0 } : { x, y }); $('cubuk').firstChild.style.transform = `translate(${x * CAP}px, ${y * CAP}px)`;
+  } else if (e.pointerId === bakis.id) { D.bak((e.clientX - bakis.x) * 2.4, (e.clientY - bakis.y) * 2.4); bakis.x = e.clientX; bakis.y = e.clientY; }
+});
+for (const t of ['pointerup', 'pointercancel']) addEventListener(t, (e) => {
+  if (e.pointerId === bakis.id) bakis.id = null;
+  if (e.pointerId === cubuk.id) { const b = bakis.id; parmakBirak(); bakis.id = b; }
+});
+$('istem').onclick = () => { if (mod === 'serbest') etkilesim(); };
+$('d-fener').onclick = () => { D.durum.fener = !D.durum.fener; Ses.tik(); };
+$('d-dur').onclick = () => { if (mod === 'serbest') duraklat(); };
+if (dokunmatik) dokunmatikYap(true);
+document.addEventListener('mousemove', (e) => { if (mod === 'serbest' && !dokunmatik && (document.pointerLockElement === canvas || e.buttons)) D.bak(e.movementX, e.movementY); });
 canvas.addEventListener('click', () => (atlaF ? gecSahne() : kilitle()));
 document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement) kilitVardi = true; else if (kilitVardi && mod === 'serbest') duraklat(); });
 
@@ -563,7 +600,8 @@ function dongu(ms) {
   if (S) {
     if (mod === 'serbest') {
       const b = (...k) => k.some((x) => tus.has(x)) ? 1 : 0;
-      if (D.yuru(b('KeyW', 'ArrowUp') - b('KeyS', 'ArrowDown'), b('KeyD', 'ArrowRight') - b('KeyA', 'ArrowLeft'), b('ShiftLeft') ? 3.6 : 2.1, dt)) Ses.adim();
+      const itis = Math.hypot(cubuk.x, cubuk.y); const hiz = itis ? (itis > 0.95 ? 3.2 : 2.3 * itis) : b('ShiftLeft') ? 3.6 : 2.1;
+      if (D.yuru(b('KeyW', 'ArrowUp') - b('KeyS', 'ArrowDown') - cubuk.y, b('KeyD', 'ArrowRight') - b('KeyA', 'ArrowLeft') + cubuk.x, hiz, dt)) Ses.adim();
       siluetKontrol();
       const e = etiket(D.yakin()); $('istem').hidden = !e; if (e && $('istem').dataset.e !== e) { $('istem').dataset.e = e; $('istem').innerHTML = `<kbd>E</kbd>${e}`; }
     }

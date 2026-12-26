@@ -2,8 +2,8 @@
   --govde: Constantia, 'Palatino Linotype', Georgia, serif; --etiket: Bahnschrift, 'Segoe UI', sans-serif; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: var(--kagit); font: 18px/1.5 var(--govde); user-select: none; }
-canvas#oyun { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: var(--kagit); font: 18px/1.5 var(--govde); user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+canvas#oyun { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; touch-action: none; }
 button { font: 500 16px/1.2 var(--etiket); color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
 button:focus-visible { outline: 2px solid var(--lamba); outline-offset: 3px; }
 button:disabled { color: #5d584d; cursor: not-allowed; }
@@ -91,3 +91,47 @@ h2 { font: 400 42px/1.1 var(--govde); margin: 0 0 20px; }
 #kapak i:last-child { bottom: -20%; border-radius: 50% 50% 0 0 / 28% 28% 0 0; transform: translateY(calc(var(--a) * 100%)); }
 #kapak.acik i { visibility: hidden; }
 #gec { position: fixed; right: 28px; bottom: 20px; margin: 0; z-index: 16; font: 500 14px var(--etiket); color: var(--soluk); }
+
+/* Dokunmatik (html.dok): yürüme çubuğu, düğmeler ve telefona göre kapı ekranı */
+.parmak { display: none; }
+.dok .parmak { display: inline; } .dok .klavye, .dok #istem kbd { display: none; }
+#dokun { position: fixed; inset: 0; pointer-events: none; }
+#cubuk { position: absolute; left: 84px; top: calc(100% - 92px); width: 112px; height: 112px; margin: -56px; border-radius: 50%; border: 1px solid var(--cizgi); background: rgba(8,8,7,.28); opacity: .6; }
+#cubuk.acik { opacity: 1; }
+#cubuk i { position: absolute; inset: 31px; border-radius: 50%; background: rgba(217,208,186,.42); }
+#dokun button, .dok #istem { pointer-events: auto; min-height: 48px; padding: 0 18px; background: rgba(16,15,13,.78); border: 1px solid var(--cizgi); touch-action: manipulation; }
+#d-fener { position: absolute; right: 16px; bottom: 24px; }
+#d-dur { position: absolute; right: 16px; top: 16px; }
+.dok #istem { left: auto; right: 16px; top: auto; bottom: 88px; transform: none; display: flex; align-items: center; font-size: 18px; background: var(--kagit); color: #16130d; z-index: 1; }
+.dok #hud { left: 16px; top: 12px; font-size: 14px; line-height: 1.5; } .dok #hud strong { font-size: 22px; }
+.dok #gorev { left: 16px; top: 146px; bottom: auto; max-width: min(260px, 60vw); font-size: 16px; }
+.dok .mercek { touch-action: none; }
+.dok #eylem { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; transform: none; }
+.dok #eylem h3 { display: none; }
+.dok #eylem button { grid-column: span 2; flex-direction: column; justify-content: center; align-items: center; text-align: center; min-height: 44px; padding: 4px 5px; font-size: 14px; background: rgba(16,15,13,.82); border: 1px solid var(--cizgi); }
+.dok #eylem button span:empty { display: none; } .dok #eylem button span + span { font-size: 12px; color: var(--soluk); }
+.dok #eylem button:hover:not(:disabled) { transform: none; }
+.dok #eylem #e-tuz, .dok #eylem #e-masa { grid-column: span 3; } .dok #eylem #e-gizli { grid-column: 1 / -1; }
+.dok #eylem .karar { grid-column: 1 / -1; margin-top: 4px; grid-template-columns: 1fr 1fr; gap: 5px; } .dok #eylem .karar button { grid-column: auto; min-height: 48px; font-size: 16px; }
+.dok #soz { min-height: 0; } .dok #soz p { font-size: 18px; line-height: 1.3; }
+.dok #defter { font-size: 13px; line-height: 1.5; width: 148px; }
+@media (orientation: portrait) {
+  .dok #eylem { left: 10px; right: 10px; width: auto; top: auto; bottom: 10px; }
+  .dok #soz { left: 16px; right: 16px; width: auto; transform: none; bottom: 268px; }
+  .dok #defter { left: auto; right: 16px; top: 14px; }
+  .dok #bildirim { bottom: 190px; font-size: 18px; }
+  .dok .nufus { grid-template-columns: 96px 1fr; gap: 8px 14px; padding: 18px; } .dok .nufus img { width: 96px; } .dok .nufus dl { grid-template-columns: 78px 1fr; font-size: 16px; }
+  .dok #yuz { background-size: auto 100%; }
+  #sayfa.menu { background: linear-gradient(0deg, #060606 38%, rgba(6,6,6,.72) 58%, transparent 76%), url(gorsel/menu.jpg) 96% top / auto 64% no-repeat #060606; } .menu .ic { margin: auto 24px 28px; } .dok h1 { font-size: 42px; margin-bottom: 14px; } #sayfa.menu .ic p:not(.kucuk) { font-size: 18px; }
+  .dok .kural { grid-template-columns: 82px 1fr; font-size: 16px; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .dok #eylem { right: 10px; width: min(330px, 44vw); top: auto; bottom: 10px; }
+  .dok #soz { left: 16px; width: calc(100vw - min(330px, 44vw) - 44px); transform: none; bottom: 12px; }
+  .dok #defter { left: 172px; top: 14px; }
+  .dok #bildirim { bottom: 24px; width: 44vw; font-size: 17px; }
+  .dok #yakin { gap: 8px; } .dok .mercek { height: 62vh; } .dok .aciklama { font-size: 14px; } .dok .yargi .dugme { padding: 10px 16px; }
+  .dok canvas.nabiz { height: 170px; }
+  .dok .nufus { grid-template-columns: 90px 1fr; padding: 10px 18px; gap: 2px 18px; } .dok .nufus img { width: 90px; } .dok .nufus h4 { margin: 0; padding-bottom: 3px; } .dok .nufus dl { font-size: 15px; gap: 0 10px; }
+  .dok .tvkare { width: auto; height: 46vh; } .dok .ic { padding: 20px 24px; } .dok h1 { font-size: 44px; margin-bottom: 12px; } #sayfa.menu .secenek { margin: 10px 0; } #sayfa.menu .dugmeler { margin-top: 12px; } #sayfa.menu .kucuk { margin-top: 12px !important; }
+}

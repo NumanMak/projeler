@@ -2,7 +2,7 @@
 
 Tarayıcıda çalışan 3D korku oyunu. Yağmurlu bir köy evinde yedi gece kapını çalanların insan olup olmadığına sen karar verirsin.
 
-Tarayıcıda oyna: https://numanmak.github.io/projeler/insan-misin-lan-sen/ (klavye ve fare gerekir)
+Tarayıcıda oyna: https://numanmak.github.io/projeler/insan-misin-lan-sen/ (bilgisayar ve telefon)
 
 ## Bilgisayarda çalıştırma
 
@@ -11,6 +11,8 @@ Tarayıcıda oyna: https://numanmak.github.io/projeler/insan-misin-lan-sen/ (kla
 ## Tuşlar
 
 W A S D yürü, fare bak, E etkileşim, F fener, Shift hızlı, Esc duraklat. Gece sahnelerini Boşluk ya da tıklama geçer.
+
+Telefon ve tablette dokunmatik kontroller kendiliğinden açılır: sol yarıda sürükleyerek yürü, sağ yarıda kaydırarak bak, çıkan düğmelere dokun.
 
 Kapı açılırken üç korkutmadan biri rastgele çıkar (karanlıktan atılma, boş eşik, savrulan kapı), bazen hiçbiri çıkmaz. Seçim kişinin yaratık olup olmadığına bakmaz, ipucu vermez. Gece arada bir gelen fısıltı, inilti ve tırnak sesleri de öyledir.
 
